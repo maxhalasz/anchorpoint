@@ -1,0 +1,273 @@
+/* =========================================================================
+   THE ARCHIVE — v2 register, round 2. Three visual directions in one file,
+   switched by a class on <body>: v-burn / v-mist / v-stain. Prototype only;
+   does not touch ledger.css.
+
+   Round 1 (monospace "database" chrome, abyssal green-on-black) was cut by
+   Max: no header chrome, and "moderno" meant contemporary MIXED-MEDIA ART
+   (the Year-Zero/Nine-Inch-Nails-adjacent collage references he sent --
+   torn/scorched photo edges, taped fragments, double exposure, hand-labelled
+   diagrams in the margin), not literal software UI. Conceit is unchanged
+   (digital record, real photos survive as embedded attachments) but the
+   SKIN now pulls from that collage language instead of from app design, in
+   an organic green/grey/beige/black palette instead of the old warm-paper
+   amber or round-1's teal terminal green.
+   ========================================================================= */
+
+@import url('https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=Special+Elite&family=Shadows+Into+Light+Two&family=Caveat:wght@500&display=swap');
+
+:root{
+  --ink:#d8dad2;
+  --ink-dim:#9a9d90;
+  --accent-green:#5c7a5e;
+  --accent-rust:#8a6a4e;
+  --warn:#9a5a4a;
+
+  --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --mist:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='700' height='700'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.006' numOctaves='4' seed='9'/%3E%3CfeColorMatrix values='0 0 0 0 0.3 0 0 0 0 0.4 0 0 0 0 0.35 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23m)'/%3E%3C/svg%3E");
+  --blotch:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='500' height='500'%3E%3Cfilter id='b'%3E%3CfeTurbulence type='turbulence' baseFrequency='0.015' numOctaves='3' seed='23'/%3E%3CfeColorMatrix values='0 0 0 0 0.2 0 0 0 0 0.24 0 0 0 0 0.18 0 0 0 1 0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='gamma' amplitude='1' exponent='2.2'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23b)'/%3E%3C/svg%3E");
+  --scorch:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='s'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.04' numOctaves='3' seed='5'/%3E%3CfeColorMatrix values='0 0 0 0 0.1 0 0 0 0 0.07 0 0 0 0 0.04 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23s)'/%3E%3C/svg%3E");
+
+  /* v-rot: noise thresholded into irregular colonies/veins/specks instead of
+     smooth radial-gradient falloff -- a clean ellipse reads as a UI glow, a
+     thresholded Perlin field reads as a thing that grew there. */
+  --rot-ground:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='560' height='560'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='turbulence' baseFrequency='0.01' numOctaves='4' seed='31'/%3E%3CfeColorMatrix values='0 0 0 0 0.33 0 0 0 0 0.32 0 0 0 0 0.27 0 0 1.5 0 -0.35'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  --rot-core:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='520' height='520'%3E%3Cfilter id='c'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.014' numOctaves='4' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 0.3 0 0 0 0 0.35 0 0 0 0 0.18 0 0 4.2 0 -1.75'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23c)'/%3E%3C/svg%3E");
+  --rot-core2:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='460' height='460'%3E%3Cfilter id='c2'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.02' numOctaves='4' seed='52'/%3E%3CfeColorMatrix values='0 0 0 0 0.27 0 0 0 0 0.32 0 0 0 0 0.16 0 0 4.4 0 -1.85'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23c2)'/%3E%3C/svg%3E");
+  --rot-fuzz:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='620' height='620'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.017' numOctaves='3' seed='12'/%3E%3CfeColorMatrix values='0 0 0 0 0.74 0 0 0 0 0.68 0 0 0 0 0.52 0 0 2.5 0 -1.15'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
+  --rot-vein:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420'%3E%3Cfilter id='v'%3E%3CfeTurbulence type='turbulence' baseFrequency='0.022' numOctaves='3' seed='14' result='n'/%3E%3CfeColorMatrix in='n' values='0 0 0 0 0.06 0 0 0 0 0.04 0 0 0 0 0.02 1 0 0 0 0' result='gg'/%3E%3CfeComponentTransfer in='gg'%3E%3CfeFuncA type='discrete' tableValues='0 0 0 0 1 1 0 0 0 0'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23v)'/%3E%3C/svg%3E");
+  --rot-speck:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='sp'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.03 0 0 0 0 0.03 0 0 0 0 0.02 0 0 8 0 -6.6'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23sp)'/%3E%3C/svg%3E");
+}
+
+*{box-sizing:border-box}
+html,body{margin:0}
+body{min-height:100vh;color:var(--ink);font-family:'Source Serif 4',Georgia,serif;background:#0a0b08}
+a{color:#a8c0a0}
+.backlink{position:fixed;top:14px;left:16px;z-index:30;font-family:'Special Elite',monospace;font-size:11.5px;
+  color:var(--ink-dim);text-decoration:none;background:rgba(10,11,8,.8);padding:5px 11px;border:1px solid rgba(255,255,255,.08)}
+.backlink:hover{color:var(--ink)}
+
+.entry h1{font-weight:600;letter-spacing:-.01em;margin:0 0 20px}
+.entry p.prose{font-size:15.5px;line-height:1.85;margin:0 0 16px}
+.attach{position:relative;margin:18px 0 20px;max-width:340px}
+.attach img{display:block;width:100%}
+.attach figcaption{font-family:'Special Elite',monospace;font-size:10.5px;color:var(--ink-dim);margin-top:7px;line-height:1.5}
+.xrefs{margin:22px 0 6px;font-size:13px;line-height:2.1}
+.xrefs .lead{display:block;color:var(--ink-dim);text-transform:uppercase;letter-spacing:.08em;font-size:10px;margin-bottom:4px;font-family:'Special Elite',monospace}
+.xref{text-decoration:none;cursor:pointer;border-bottom:1px solid transparent}
+.xref.live{color:#a8c0a0;border-bottom-color:rgba(168,192,160,.4)}
+.xref.live:hover{border-bottom-color:#a8c0a0}
+.xref.sealed{color:var(--ink-dim)}
+.xref.dangling{color:var(--warn);opacity:.8}
+.note{display:block;margin:22px 0 0;font-family:'Shadows Into Light Two',cursive;font-size:17px;line-height:1.5;color:var(--ink-dim)}
+.hand{font-family:'Shadows Into Light Two','Caveat',cursive;font-size:18px;line-height:1.6;color:var(--ink-dim)}
+.hand .w,.note .w{display:inline-block;transform:translateY(var(--wy,0)) rotate(var(--wr,0))}
+.hand .g,.note .g{display:inline-block;transform:rotate(var(--r,0)) translateY(var(--y,0)) scale(var(--s,1));
+  font-weight:var(--w,inherit);opacity:var(--o,1);letter-spacing:var(--ls,inherit)}
+
+.indexcard{position:fixed;right:14px;bottom:14px;z-index:40;width:260px;
+  background:rgba(10,12,9,.92);border:1px solid rgba(255,255,255,.08);padding:11px 12px;
+  box-shadow:0 14px 34px rgba(0,0,0,.6)}
+.indexcard label{display:block;font-family:'Special Elite',monospace;font-size:10px;letter-spacing:.06em;
+  color:var(--ink-dim);margin-bottom:7px}
+.indexcard .line{display:flex;align-items:center;gap:7px}
+.indexcard .line::before{content:"\003E";color:#a8c0a0}
+.indexcard input{flex:1;background:transparent;border:0;border-bottom:1px solid rgba(255,255,255,.15);
+  font-family:'Special Elite',monospace;font-size:13px;color:var(--ink);padding:4px 2px}
+.indexcard input:focus{outline:0;border-bottom-color:#a8c0a0}
+.indexcard .slips{margin-top:9px;max-height:40vh;overflow:auto}
+.slip{background:rgba(255,255,255,.04);border-left:2px solid #a8c0a0;padding:7px 10px;margin:6px 0;
+  font-size:12px;line-height:1.6;color:var(--ink-dim)}
+.indexcard .pulled{margin-top:8px;font:10px/1.7 'Special Elite',monospace;color:var(--ink-dim);
+  border-top:1px dotted rgba(255,255,255,.1);padding-top:6px}
+.indexcard .pulled:empty{display:none}
+@media(max-width:640px){ .indexcard{position:static;width:auto;margin:30px 16px} }
+
+/* =========================================================================
+   V-BURN — scorched collage edges, taped fragment, warm rust bleeding into
+   cool green (image 1 / the taped-photo pieces). The most "paper" of the
+   three, but burnt and digital-displayed rather than diary-handwritten.
+   ========================================================================= */
+body.v-burn{
+  background-image:
+    var(--grain),
+    radial-gradient(ellipse 60% 50% at 30% 20%, rgba(90,120,95,.16), transparent 60%),
+    radial-gradient(ellipse 50% 40% at 80% 85%, rgba(130,95,60,.14), transparent 60%),
+    linear-gradient(165deg,#13130f,#0a0a07 55%,#050503);
+  background-size:180px 180px,auto,auto,auto;
+  background-blend-mode:overlay,screen,screen,normal;
+}
+body.v-burn .entry{
+  position:relative;max-width:680px;margin:60px auto;padding:48px 52px;
+  background:
+    var(--scorch),
+    linear-gradient(135deg,#1c1a14,#14120e 40%,#0d0c09 75%,#070605);
+  background-size:400px 400px,cover;
+  background-blend-mode:overlay,normal;
+  /* irregular scorched silhouette instead of a clean rectangle */
+  clip-path:polygon(1% 3%,9% 0,22% 1.5%,38% 0,55% 1.8%,71% .5%,86% 2%,99% 0,100% 15%,98.5% 34%,100% 53%,99% 72%,100% 90%,97% 100%,80% 98.5%,61% 100%,43% 98.8%,25% 100%,9% 98.5%,0 88%,1.5% 66%,0 44%,1.2% 24%);
+}
+body.v-burn .entry::before{
+  content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+  /* charred rim: dark + desaturated right at the torn edge, colour returns toward the centre */
+  box-shadow:inset 0 0 70px 24px rgba(0,0,0,.92), inset 0 0 160px 50px rgba(20,14,8,.5);
+}
+body.v-burn .entry::after{
+  content:"";position:absolute;inset:0;z-index:0;pointer-events:none;mix-blend-mode:color-dodge;opacity:.5;
+  background:
+    radial-gradient(ellipse 46% 34% at 12% 86%, rgba(92,122,94,.5), transparent 65%),
+    radial-gradient(ellipse 30% 24% at 92% 10%, rgba(138,106,78,.4), transparent 65%);
+}
+body.v-burn .entry > *{position:relative;z-index:1}
+body.v-burn .entry h1{font-size:25px;color:#e6e2d4}
+body.v-burn .entry p.prose{color:#c9c6ba}
+/* a taped fragment pinned over the corner -- the recurring "attachment" motif */
+body.v-burn .attach{padding:7px 7px 9px;background:linear-gradient(180deg,#1a1812,#120f0b);
+  border:1px solid rgba(255,255,255,.07);box-shadow:0 8px 20px rgba(0,0,0,.5)}
+body.v-burn .attach::before{
+  content:"";position:absolute;top:-10px;left:18px;width:70px;height:22px;
+  background:linear-gradient(100deg,rgba(220,214,190,.22),rgba(220,214,190,.06));
+  transform:rotate(-7deg);box-shadow:0 1px 2px rgba(0,0,0,.3)}
+body.v-burn .attach img{filter:sepia(.3) contrast(1.02) saturate(.8)}
+body.v-burn .note{padding-left:14px;border-left:1px solid rgba(255,255,255,.12)}
+
+/* =========================================================================
+   V-MIST — image 1's cool green fog directly: content floats in it rather
+   than sitting in a bounded card, soft-edged, almost no chrome at all.
+   ========================================================================= */
+body.v-mist{
+  background-color:#070a07;
+  background-image:
+    var(--mist),
+    radial-gradient(ellipse 90% 70% at 50% 40%, rgba(70,95,78,.5), transparent 70%),
+    linear-gradient(175deg,#0c100c,#060806 60%,#020302);
+  background-size:700px 700px,auto,auto;
+  background-blend-mode:screen,screen,normal;
+}
+body.v-mist .entry{position:relative;max-width:620px;margin:70px auto 100px;padding:0 10px}
+body.v-mist .entry::before{
+  content:"";position:absolute;inset:-40px -30px;z-index:-1;pointer-events:none;
+  background:radial-gradient(ellipse 70% 60% at 50% 40%, rgba(8,12,9,.88) 0%, rgba(8,12,9,.55) 55%, transparent 85%);
+}
+body.v-mist .entry h1{font-size:26px;font-weight:400;color:#e4e8e0;text-shadow:0 0 24px rgba(120,150,120,.3)}
+body.v-mist .entry p.prose{color:#c4cabe;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+body.v-mist .attach{filter:drop-shadow(0 10px 24px rgba(0,0,0,.6))}
+body.v-mist .attach img{filter:sepia(.18) contrast(.95) saturate(.75);mix-blend-mode:luminosity;opacity:.92}
+body.v-mist .attach figcaption{opacity:.75}
+body.v-mist .note{opacity:.85}
+body.v-mist .indexcard{background:rgba(6,9,6,.8);backdrop-filter:blur(2px)}
+
+/* =========================================================================
+   V-STAIN — a single stained slab, mottled green/grey/beige/black blotches
+   like oxidised stone or water-stained concrete; the most "iconic" of the
+   three (one dominant mark instead of many small textures), content reads
+   as carved/stained into the surface rather than placed on a card.
+   ========================================================================= */
+body.v-stain{
+  background-color:#131410;
+  background-image:
+    var(--blotch),
+    radial-gradient(ellipse 60% 50% at 20% 15%, rgba(80,100,82,.5), transparent 60%),
+    radial-gradient(ellipse 50% 45% at 85% 80%, rgba(110,96,74,.4), transparent 65%),
+    radial-gradient(ellipse 70% 60% at 50% 100%, rgba(10,10,8,.9), transparent 70%),
+    linear-gradient(175deg,#1a1b15,#101009 60%,#080805);
+  background-size:500px 500px,auto,auto,auto,auto;
+  background-blend-mode:soft-light,screen,screen,normal,normal;
+}
+body.v-stain .entry{position:relative;max-width:680px;margin:60px auto;padding:50px 54px}
+body.v-stain .entry::before{
+  content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(ellipse 40% 55% at 85% 8%, rgba(90,120,95,.28), transparent 60%),
+    radial-gradient(ellipse 36% 30% at 6% 94%, rgba(130,110,80,.22), transparent 60%);
+  mix-blend-mode:screen;
+}
+body.v-stain .entry > *{position:relative;z-index:1}
+body.v-stain .entry h1{font-size:25px;color:#e2e5da;border-bottom:1px solid rgba(255,255,255,.08);padding-bottom:14px}
+body.v-stain .entry p.prose{color:#c6c9bc}
+body.v-stain .attach{background:rgba(0,0,0,.25);padding:8px;border:1px solid rgba(255,255,255,.06)}
+body.v-stain .attach img{filter:sepia(.2) contrast(1) saturate(.85) grayscale(.15)}
+body.v-stain .note{background:rgba(0,0,0,.2);padding:12px 14px;border-left:2px solid #5c7a5e}
+
+/* =========================================================================
+   V-ROT -- the axis the first three missed: not a stain SHAPE, a thing that
+   GREW. Every blob below is Perlin noise thresholded into a hard, lacy edge
+   (feTurbulence -> feColorMatrix), never a radial-gradient ellipse -- that
+   smoothness is exactly what read as "designed" instead of "rotten". Two
+   colonies (unlike seeds, so they don't look stamped), a fuzzy pale fringe
+   around each, branching dark veins bleeding from them, sparse spore speckle
+   over everything. Green/grey/beige/black only, per the brief -- no purple.
+   ========================================================================= */
+body.v-rot{background:#0b0b08}
+body.v-rot::before{
+  /* the colony as a fixed layer behind everything, MASKED so it radiates
+     from one corner instead of carpeting the whole viewport evenly -- a
+     pattern that covers everything reads as wallpaper, not growth */
+  content:"";position:fixed;inset:-10%;z-index:-1;pointer-events:none;
+  background-image:
+    var(--grain),
+    var(--rot-speck),
+    var(--rot-vein),
+    var(--rot-core2),
+    var(--rot-core),
+    var(--rot-fuzz),
+    var(--rot-ground);
+  background-size:170px 170px,210px 210px,340px 340px,300px 300px,360px 360px,420px 420px,580px 580px;
+  background-position:
+    0 0,
+    0 0,
+    -8% 86%,
+    98% -4%,
+    -6% 80%,
+    -10% 76%,
+    38% 62%;
+  background-repeat:repeat,repeat,no-repeat,no-repeat,no-repeat,no-repeat,no-repeat;
+  background-blend-mode:overlay,multiply,multiply,normal,normal,normal,soft-light;
+  mask-image:radial-gradient(ellipse 85% 80% at 6% 92%,#000 0%,#000 35%,transparent 78%);
+  -webkit-mask-image:radial-gradient(ellipse 85% 80% at 6% 92%,#000 0%,#000 35%,transparent 78%);
+}
+body.v-rot .entry{
+  /* opaque, solid -- no grain, no multiply texture dragging the background
+     tone into it. a clean surface is what makes the stain read as something
+     ON it rather than everything just being the same dirty wash */
+  position:relative;max-width:680px;margin:64px auto;padding:50px 54px;
+  background:linear-gradient(155deg,#201f18,#17160f 55%,#101009);
+  box-shadow:0 30px 70px rgba(0,0,0,.78),inset 0 0 0 1px rgba(255,255,255,.04);
+}
+body.v-rot .entry::before{
+  /* the one thing allowed to touch the opaque card: the colony creeping in
+     from a corner. screen, not multiply: the card is near-black there,
+     multiply would just vanish */
+  content:"";position:absolute;inset:-40px -26px -54px -34px;z-index:0;pointer-events:none;
+  background-image:var(--rot-core2),var(--rot-vein),var(--rot-fuzz),var(--rot-speck);
+  background-size:360px 360px,280px 280px,440px 440px,200px 200px;
+  background-position:-8% 104%,-4% 100%,-12% 102%,-8% 104%;
+  background-repeat:no-repeat,no-repeat,no-repeat,repeat;
+  mix-blend-mode:screen;
+  mask-image:radial-gradient(ellipse 64% 68% at 2% 100%,#000 0%,transparent 78%);
+  -webkit-mask-image:radial-gradient(ellipse 64% 68% at 2% 100%,#000 0%,transparent 78%);
+}
+body.v-rot .entry::after{
+  content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+  background:linear-gradient(118deg,rgba(255,255,255,.05) 0%,transparent 28%,transparent 72%,rgba(255,255,255,.025) 100%);
+  mix-blend-mode:screen;
+}
+body.v-rot .entry > *{position:relative;z-index:1}
+body.v-rot .entry h1{font-size:25px;color:#e3e0cc;text-shadow:0 1px 2px rgba(0,0,0,.7)}
+body.v-rot .entry p.prose{color:#c6c3ae}
+body.v-rot .xref.live{color:#a9c28e}
+body.v-rot .xref.live:hover{border-bottom-color:#a9c28e}
+body.v-rot .attach{position:relative;padding:8px;background:linear-gradient(180deg,#1c1b10,#14130b);
+  border:1px solid rgba(255,255,255,.06);box-shadow:0 10px 24px rgba(0,0,0,.55)}
+body.v-rot .attach img{filter:sepia(.25) contrast(1.05) saturate(.65) brightness(.9)}
+body.v-rot .attach figcaption{color:#9fa188}
+body.v-rot .note{color:#b2b499}
+body.v-rot .indexcard{background:rgba(9,10,6,.92)}
+
+/* colour variants -- same noise shapes (--rot-*), same structure, just a
+   hue/saturation/brightness pass on the stain layers so the only thing being
+   judged is the green itself. add alongside .v-rot: class="v-rot c-bottle" */
+body.v-rot.c-bottle::before,body.v-rot.c-bottle .entry::before{filter:hue-rotate(22deg) saturate(1.15) brightness(.82)}
+body.v-rot.c-sick::before,body.v-rot.c-sick .entry::before{filter:hue-rotate(-18deg) saturate(1.35) brightness(1.2)}
+body.v-rot.c-ash::before,body.v-rot.c-ash .entry::before{filter:hue-rotate(8deg) saturate(.22) brightness(1.1)}
+body.v-rot.c-moor::before,body.v-rot.c-moor .entry::before{filter:hue-rotate(48deg) saturate(.75) brightness(.9)}
