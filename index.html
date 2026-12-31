@@ -414,6 +414,40 @@
     LS.setItem('ap_flags', JSON.stringify(f));
   }
 
+  // the box reads like a mental-health form because it has to. it is also
+  // listening for one specific kind of visitor: someone who actually saw
+  // something. those two names and words below are the only things that move
+  // a message instead of just filing it — real distress, ordinary and awful
+  // as it is, gets no reaction here, same as always. TEXT/keys: Max
+  var AP_WITNESS_ENTITIES = [
+    'Westmark Longlines','Norcross Telephone & Signal','Fernwerk Nachrichtentechnik GmbH',
+    'Société Lorraine de Transmissions','Linjetek AB','Hoshikawa Denshin K.K.',
+    'Telsonda S.p.A.','Kaartwerk N.V','Zirok Corp.','Corliss Laboratories',
+    'Laboratorios Quiroga Hnos.','Narmada Pesticides Ltd','Blackridge Drilling Co.',
+    'Aérovance S.A.','Saebyeok Precision Industries','Hartwell Life & Casualty',
+    "Crédit Général d'Esch",'Threadgold Merchant Bank','Vestlandet Boreselskap A/S',
+    'Kelvara Petrochemicals','NeuroStat','Wound','Stillwater','Mislaid',
+    'Vessel Project','Creature','Anomaly','DRE','DSR','Jeffrey Epstein','Trafficking'
+  ];
+  // phrasing that only reads as a sighting, not as a bad night. kept short on
+  // purpose — a longer net starts catching ordinary grief and fear instead.
+  var AP_WITNESS_PHRASES = [
+    'i have seen things','ive seen things','i have seen something','ive seen something',
+    'i saw something i cant explain','i know what i saw','no one believes me',
+    'nobody believes me','they dont believe me','it wasnt human','not of this world',
+    'no rational explanation','it keeps happening to me','something followed me'
+  ];
+  function isWitness(n){
+    for(var i=0;i<AP_WITNESS_ENTITIES.length;i++){
+      var k = normalize(AP_WITNESS_ENTITIES[i]);
+      if(k && new RegExp('\\b' + k + '\\b').test(n)) return true;
+    }
+    for(var j=0;j<AP_WITNESS_PHRASES.length;j++){
+      if(n.indexOf(AP_WITNESS_PHRASES[j]) !== -1) return true;
+    }
+    return false;
+  }
+
   var msg = document.getElementById('msg');
   document.getElementById('sendBtn').addEventListener('click', function(){
     var text = msg.value.trim();
@@ -425,11 +459,15 @@
     var slot = document.getElementById('thanksSlot');
     slot.innerHTML = '';
 
-    // the line does not reply. it files. the ONLY exception is someone asking
-    // for help tonight — that one gets a real number and nothing else.
+    // the line does not reply. it files. there are two exceptions: someone
+    // asking for help tonight gets a real number, and someone who actually
+    // saw something gets moved, not answered — help always wins if both fire.
     if(n === 'help' || n === 'i need help' || n === 'need help' || /\bsuicid|\bkill myself\b|\bhurt myself\b/.test(n)){
       flag('help');
       slot.innerHTML = '<span class="thanks">If it is tonight and it is bad: <a href="https://988lifeline.org/" target="_blank" rel="noopener">988lifeline.org</a>, or your local emergency number.</span>';
+    } else if(isWitness(n)){
+      flag('witness');
+      setTimeout(function(){ location.href = 'still.html'; }, 900);
     }
     // everything else: no acknowledgement. it was still filed.
   });
