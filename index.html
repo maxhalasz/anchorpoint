@@ -109,6 +109,7 @@
   #eyes img{position:absolute;pointer-events:none}
   @keyframes eyeflick{from{opacity:var(--lo,.1)}to{opacity:var(--hi,.4)}}
 </style>
+<script src="ds-x.js"></script>
 </head>
 <body>
   <div id="blink"></div>
@@ -358,11 +359,12 @@
   function fullReset(){
     try{
       ['ap_pos','ap_gap','ap_visits','ap_lastMessage','ap_sent','ap_flags',
-       'ap_pass_ds','ap_pass_nc','ap_seen_feed',
+       'ap_pass_ds','ap_pass_nc','ap_pass_cl','ap_pass_rem','ap_cl_frag','ap_seen_feed',
        'st_visits','st_seenDark','st_seenLight',
        'lg_seen','lg_found','lg_unlocked','lg_opened'].forEach(function(k){ localStorage.removeItem(k); });
-      ['ds_seen','ap_gate_ds','ap_gate_nc','ap_lastTyped'].forEach(function(k){ sessionStorage.removeItem(k); });
+      ['ds_seen','ap_gate_ds','ap_gate_nc','ap_gate_cl','ap_gate_rem','ap_lastTyped'].forEach(function(k){ sessionStorage.removeItem(k); });
     }catch(e){}
+    try{ AP_X.reset(); }catch(e){}
     location.reload();
   }
   window.AP = {
@@ -552,6 +554,7 @@
     if(AP_INDEX[q]){ location.href = AP_INDEX[q]; return; }
     submitMessage('[index] ' + q);            // filed. the visitor is told nothing.
     idxR.textContent = (q === 'nyarlathotep') ? 'No.' : '';
+    if(q === 'nyarlathotep') AP_X.fire();
     idxIn.value = '';
   }
   idxGo.addEventListener('click', idxSubmit);
