@@ -117,7 +117,7 @@
       '<main class="sheetwrap"><article class="sheet">' +
         '<a class="home small" href="#">‹ the ledger</a>' +
         '<div class="meta"><span>' + esc(f.group === '·' ? '' : f.group) + '</span>' + found + '</div>' +
-        '<h1>' + txt(f.head || f.title) + '</h1>' + photo + body + slot + list +
+        '<h1>' + txt(f.head || f.title) + '</h1>' + photo + body + (f.line ? '<p class="under">' + txt(f.line) + '</p>' : '') + slot + list +
       '</article><div class="growth"></div><div class="stain"></div></main>' +
       refs(f) + '<div class="frame"></div><div class="vig"></div><div class="dirt"></div></div>';
   }

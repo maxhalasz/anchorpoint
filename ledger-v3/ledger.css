@@ -104,6 +104,7 @@ body.moss .sheet{background-image:url(img/sheet-b.webp);color:#d5d3bf}
 .meta{font:11.5px 'IBM Plex Mono',monospace;letter-spacing:.14em;text-transform:lowercase;opacity:.68;display:flex;justify-content:space-between;gap:12px;min-height:16px}
 .sheet h1{font-weight:500;font-size:44px;line-height:1.08;letter-spacing:-.018em;margin:18px 0 26px;font-variation-settings:'opsz' 72}
 .sheet p{font-size:19px;line-height:1.66;margin-bottom:18px;font-variation-settings:'opsz' 18}
+.sheet p.under{font-style:italic;text-align:center;margin:34px 0 0}
 .home.small{display:none;font:12px 'IBM Plex Mono',monospace;margin-bottom:18px;opacity:.75}
 
 .ph-print{position:relative;float:right;width:300px;margin:6px -40px 22px 28px;padding:8px 8px 12px;background:url(img/sheet-c.webp) 20% 20%/700px auto;box-shadow:0 16px 30px rgba(0,0,0,.45);transform:rotate(2.2deg)}

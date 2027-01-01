@@ -13,6 +13,7 @@ window.LEDGER = {
 
   files: {
     stillwater: {title:'Stillwater Lake', lote:1, group:'anomalies',
+      body:['A lake that looks normal upon first inspection, but I have seen how the people in town talk about it. It’s that look of someone who thinks there’s more about it but are too afraid of telling themselves that. I have been gathering the old local newspapers from the County. Too many people disappeared out of nowhere, and then there’s Fabian Gardner.'],
       board:{t:'slip', x:450, y:392, w:244, h:62, r:-2.4}},
 
     woods: {title:'Circling Woods', lote:1, group:'anomalies', photos:[['p02',1.5],['p04',1.546]],
@@ -26,7 +27,7 @@ window.LEDGER = {
       board:{t:'blank', x:786, y:448, w:182, h:200, r:4, tape:[['t2',46,-12,-8]], label:[18,190,-1.8]}},
 
     wound: {title:'Wound', lote:2, group:'anomalies', photos:[['p03',.763]],
-      teaser:'You never know if someone’s still watching them.',
+      teaser:'You never know if someone’s still watching them.', line:'You never know if someone’s still watching them.',
       board:{t:'print', x:46, y:78, w:214, h:288, r:-3.2, tape:[['t1',62,-14,-7]], label:[26,276,1.5]}},
 
     fleshy: {title:'Fleshy Mess in the Hallway in [[8]]', short:'Fleshy Mess in the Hallway', lote:2, group:'anomalies', found:10,
