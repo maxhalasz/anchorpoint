@@ -168,9 +168,17 @@
   schedule();
 
   // ---- audio: the real track (already slowed/reverbed/driven by hand,
-  // aud/notyet-theme.mp3), gesture-gated. the fade-in is timed off when the
-  // buffer actually starts, not off the gesture, so a slow fetch never
-  // eats into it. falls back to a bare soft pad if the file can't load.
+  // aud/notyet-theme.mp3). the fade-in is timed off when the buffer actually
+  // starts, not off the gesture, so a slow fetch never eats into it. falls
+  // back to a bare soft pad if the file can't load.
+  //
+  // this page has nothing else clickable on it, so a visitor who just reads
+  // can sit for a long time before they do anything the browser counts as a
+  // gesture -- that's almost certainly the "takes forever to start" people
+  // see, not a loading delay. so: try to start right on load (some browsers
+  // allow it, especially once this origin has been granted autoplay before),
+  // and separately resume the same context on the first real gesture if it
+  // came up suspended. never create a second context.
   var ac = null;
   function startMusic(){
     if(ac) return;
@@ -197,8 +205,13 @@
       window.addEventListener('pagehide', function(){ try{ ac.close(); }catch(e){} });
     }catch(e){ ac = null; }
   }
+  function wake(){
+    if(!ac) return startMusic();
+    if(ac.state === 'suspended') try{ ac.resume(); }catch(e){}
+  }
+  startMusic();
   ['pointerdown','keydown','touchstart'].forEach(function(ev){
-    window.addEventListener(ev, startMusic, { once: true, passive: true });
+    window.addEventListener(ev, wake, { passive: true });
   });
 })();
 </script>

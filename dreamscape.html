@@ -4,14 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
+<script src="ds-x.js"></script>
 <script>
-/* you reach this by moving through rem, not by typing its name */
+/* you reach this by moving through rem, not by typing its name --
+   the jumpscare resets only the first time this session actually earns
+   its way in (typing the url again once you already have ap_pass_ds,
+   or ?dev, does not count as "entering" for this) */
 (function(){try{
   if(/[?&]dev\b/.test(location.search)) return;
   if(localStorage.getItem('ap_pass_ds') === '1') return;
   if(sessionStorage.getItem('ap_gate_ds') === '1'){
     sessionStorage.removeItem('ap_gate_ds');
     localStorage.setItem('ap_pass_ds','1');
+    try{ AP_X.reset(); }catch(e){}
     return;
   }
   location.replace('notyet.html');
