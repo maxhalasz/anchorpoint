@@ -75,7 +75,8 @@ a.slip:hover,a.list:hover,a.money:hover{filter:drop-shadow(0 18px 18px rgba(0,0,
 @keyframes negin{0%{opacity:0}40%{opacity:1}60%{opacity:.25}100%{opacity:1}}
 
 /* quadro em tela estreita: duas colunas */
-body.narrow .board{position:relative;inset:auto;min-height:100vh;overflow:visible}
+body.narrow{overflow-x:hidden}
+body.narrow .board{position:relative;inset:auto;min-height:100vh;overflow:visible;overflow-x:clip}
 body.narrow .stage{position:static;width:auto;height:auto;max-width:720px;margin:0 auto;columns:2;column-gap:20px;padding:18px 18px 70px}
 body.narrow .item{position:relative;display:inline-block;left:auto!important;top:auto!important;width:100%!important;break-inside:avoid;margin:0 0 34px;transform:rotate(calc(var(--rot,0deg) * .6))}
 body.narrow .item.print,body.narrow .item.blank,body.narrow .item.back{height:auto!important;aspect-ratio:var(--ar)}
@@ -92,7 +93,7 @@ body.narrow .money .names em{margin-left:34px}
 body.narrow .money .ring{left:36px;top:66px}
 body.narrow .pencil{display:none}
 body.narrow .gap{display:block;column-span:all;height:6px}
-body.narrow .second{left:auto!important;right:-9%;top:-12%!important;width:60%!important}
+body.narrow .second{left:auto!important;right:-5%;top:-12%!important;width:60%!important}
 body.narrow .neg{position:fixed;left:12px;right:12px;top:auto;bottom:10px;width:auto;z-index:85}
 
 /* ================= página (A) ================= */
@@ -105,6 +106,11 @@ body.moss .sheet{background-image:url(img/sheet-b.webp);color:#d5d3bf}
 .sheet h1{font-weight:500;font-size:44px;line-height:1.08;letter-spacing:-.018em;margin:18px 0 26px;font-variation-settings:'opsz' 72}
 .sheet p{font-size:19px;line-height:1.66;margin-bottom:18px;font-variation-settings:'opsz' 18}
 .sheet p.under{font-style:italic;text-align:center;margin:34px 0 0}
+/* texto ainda não aprovado pelo Max: risco vermelho na margem */
+.draft{position:relative;margin:30px 0 0;padding:4px 0 0 20px;border-left:2px solid rgba(138,34,22,.6)}
+.draft .tag{position:absolute;left:12px;top:-19px;font:10px 'IBM Plex Mono',monospace;letter-spacing:.18em;color:#8a2216}
+.plates+.draft{margin-top:38px}
+body.moss .draft .tag{color:#d9786a}
 .home.small{display:none;font:12px 'IBM Plex Mono',monospace;margin-bottom:18px;opacity:.75}
 
 .ph-print{position:relative;float:right;width:300px;margin:6px -40px 22px 28px;padding:8px 8px 12px;background:url(img/sheet-c.webp) 20% 20%/700px auto;box-shadow:0 16px 30px rgba(0,0,0,.45);transform:rotate(2.2deg)}
@@ -212,9 +218,24 @@ a.rp:hover{background:rgba(52,78,70,.72)}
 .sback{position:absolute;left:18px;top:14px;z-index:95;font:900 12px 'Doto',monospace;letter-spacing:.1em;opacity:.4}
 .sback:hover{opacity:.95}
 .view-static .dirt{opacity:.22}
+.snd{position:fixed;right:10px;bottom:10px;z-index:96;width:34px;height:30px;display:flex;align-items:center;justify-content:center;background:none;border:0;color:#cfd1bb;opacity:.34;cursor:pointer;filter:drop-shadow(0 1px 3px #000)}
+.snd:hover,.snd:focus-visible{opacity:.9}
+.snd .m{display:none}
+.snd[aria-pressed="true"] .m{display:inline}
+.snd[aria-pressed="true"] .w{display:none}
+body.narrow.view-index .snd{bottom:84px}
+/* a foto solta no meio do ruído: deriva devagar e falha de vez em quando; o texto passa por cima */
+.float{position:absolute;left:58%;top:15%;width:min(330px,46vw);aspect-ratio:1;animation:drift 38s ease-in-out infinite alternate}
+.float i{display:block;width:100%;height:100%;background:url(img/f1.webp) center/cover;filter:brightness(.74) contrast(1.1);animation:bob 7s ease-in-out infinite alternate,flick 13s steps(1) infinite}
+@keyframes drift{0%{transform:translate(0,0) rotate(-4deg)}25%{transform:translate(-7vw,6vh) rotate(1.5deg)}50%{transform:translate(-17vw,-2vh) rotate(-2deg)}75%{transform:translate(-5vw,14vh) rotate(3.5deg)}100%{transform:translate(6vw,5vh) rotate(-1.5deg)}}
+@keyframes bob{0%{translate:0 -11px;scale:1}100%{translate:0 13px;scale:1.035}}
+@keyframes flick{0%{opacity:.88}46%{opacity:.2}47%{opacity:.88}71%{opacity:.88}72%{opacity:.45}73%{opacity:.88}74%{opacity:.06}75%{opacity:.88}}
+@media (max-width:600px){.float{left:46%;top:16%}}
+@media (prefers-reduced-motion:reduce){.float,.float i{animation:none}}
 
 @media (max-width:600px){
   .vig{box-shadow:inset 0 0 60px 4px rgba(0,0,0,.6)}
+  .frame{opacity:.6}
   .plates.side{display:block}
   .plates.side .ph-print{width:90%;margin:6px 0 0}
   .plates.side .ph-print+.ph-print{width:82%;margin:-18px 0 0 auto}

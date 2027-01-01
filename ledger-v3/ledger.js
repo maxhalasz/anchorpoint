@@ -2,9 +2,9 @@
   'use strict';
   var D = window.LEDGER, F = D.files, app = document.getElementById('app');
   var Q = new URLSearchParams(location.search);
-  var indexScroll = 0, current = null;
+  var indexScroll = 0, current = null, armed = false;
 
-  /* quanto está aberto: 1..3. ?lote=N força (teste) */
+  /* lote aberto (1 = tudo o que existe hoje; as expansões virão como 2, 3). ?lote=N força (teste) */
   function lote(){
     var q = parseInt(Q.get('lote'), 10);
     if (q >= 1 && q <= 3) return q;
@@ -111,13 +111,14 @@
     var slot = f.slot ? '<div class="slot"><span class="in"' + (typeof f.slot === 'string' ? ' style="background-image:url(img/' + esc(f.slot) + ')"' : '') + '></span><span class="tape t1"></span></div>' : '';
     var list = f.list ? '<div class="listhead">' + esc(f.listHead) + '</div><ul class="fac">' +
                         f.list.map(function(x){ return '<li><b>' + esc(x[0]) + '</b><span>' + esc(x[1]) + '</span></li>'; }).join('') + '</ul>' : '';
-    var found = f.found ? '<span>found <span class="x dim" style="--w:' + f.found + 'ch"></span></span>' : '';
+    var found = f.found ? '<span>found <span class="x dim" style="--w:' + f.found + 'ch"></span></span>' : f.stamp ? '<span>' + esc(f.stamp) + '</span>' : '';
+    var draft = f.draft ? '<div class="draft"><span class="tag">rascunho</span>' + f.draft.map(function(p){ return '<p>' + txt(p) + '</p>'; }).join('') + '</div>' : '';
     app.innerHTML =
       '<div class="page"><div class="ground"></div>' + rail(id) +
       '<main class="sheetwrap"><article class="sheet">' +
         '<a class="home small" href="#">‹ the ledger</a>' +
         '<div class="meta"><span>' + esc(f.group === '·' ? '' : f.group) + '</span>' + found + '</div>' +
-        '<h1>' + txt(f.head || f.title) + '</h1>' + photo + body + (f.line ? '<p class="under">' + txt(f.line) + '</p>' : '') + slot + list +
+        '<h1>' + txt(f.head || f.title) + '</h1>' + photo + body + draft + (f.line ? '<p class="under">' + txt(f.line) + '</p>' : '') + slot + list +
       '</article><div class="growth"></div><div class="stain"></div></main>' +
       refs(f) + '<div class="frame"></div><div class="vig"></div><div class="dirt"></div></div>';
   }
@@ -152,7 +153,6 @@
   function maybeRare(){
     var forced = Q.get('raro') === '1';
     if (!forced) {
-      if (lote() < 2) return;
       var n = 0;
       try { n = +localStorage.getItem('lg3_n') || 0; } catch (e) {}
       var hit = n >= 8 || Math.random() < .08;
@@ -164,14 +164,16 @@
       var a = document.createElement('a');
       a.className = 'neg'; a.href = '#0'; a.setAttribute('aria-label', '▓▒░');
       a.innerHTML = '<i></i><i></i><i></i><i></i>';
+      a.addEventListener('click', function(){ armed = true; });     /* só abre clicando na tira */
       stage.appendChild(a);
+      if (window.LSND) LSND.appear();
       later(function(){ a.classList.add('gone'); later(function(){ a.remove(); }, 900); }, 6000);
     }, forced ? 700 : 1500 + Math.random() * 3000);
   }
 
   function renderRare(){
-    var bg = 'background-image:url(img/' + (Math.random() < .5 ? 'n1' : 'n2') + '.webp)';   /* sorteia a cada abertura */
-    app.innerHTML = '<div class="static"><div class="sbg" style="' + bg + '"></div><div class="field" aria-hidden="true"></div>' +
+    var bg = 'background-image:url(img/' + (Math.random() < .5 ? 'n1b.webp' : 'n2.webp') + ')';   /* sorteia a cada abertura */
+    app.innerHTML = '<div class="static"><div class="sbg" style="' + bg + '"></div><div class="float" aria-hidden="true"><i></i></div><div class="field" aria-hidden="true"></div>' +
                     '<div class="scan"></div><a class="sback" href="#">‹ th▒ l▓dger</a><div class="vig"></div><div class="dirt"></div></div>';
     var F_ = app.querySelector('.field'), r = rnd(90317), i;
     var W = ['unison','carrier','phoneme','throat','it repeats','on the line','listener','hymn','resonance','breath','they answer','do not read aloud','spreads','no author','harmonic','before speech','one voice','recursion','who started','not a song','intake','again again','heard once','echo returns','remainder','consonant','mouth','open','quiet room','it learns the shape'];
@@ -262,15 +264,17 @@
     Array.prototype.forEach.call(app.querySelectorAll('.torn'), torn);
   }
 
+  function sound(name){ if (window.LSND) LSND.view(name); }
   function route(){
     var id = location.hash.replace(/^#\/?/, '');
     if (current === '') indexScroll = window.pageYOffset;
     clearRare();
-    if (id === '0' && (lote() >= 2 || Q.get('raro') === '1')) {
-      current = id; document.body.className = 'view-static';
-      renderRare(); fit(); window.scrollTo(0, 0);
+    if (id === '0' && (armed || Q.get('raro') === '1')) {
+      armed = false; current = id; document.body.className = 'view-static';
+      renderRare(); fit(); window.scrollTo(0, 0); sound('rare');
       return;
     }
+    if (id === '0') { history.replaceState(null, '', location.pathname + location.search); id = ''; }   /* sem o clique na tira: silêncio, e o endereço volta a servir */
     if (!Object.prototype.hasOwnProperty.call(F, id)) id = '';
     var f = id ? F[id] : null;
     if (f && f.goto && isOpen(id)) { id = f.goto; f = F[id]; }
@@ -284,6 +288,7 @@
     else if (f.style === 'still') renderStill(id, f);
     else renderPage(id, f);
     fit(); waves();
+    sound(!f ? 'index' : f.style === 'still' ? 'still' : 'page');
     if (!f) maybeRare();
     window.scrollTo(0, f ? 0 : indexScroll);
   }
