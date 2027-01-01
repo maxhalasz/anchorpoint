@@ -18,9 +18,6 @@
 }catch(e){}})();
 </script>
 <title> </title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
 <style>
   html,body{margin:0;height:100%;overflow:hidden;background:#000;color:#dfe3da}
   body{font-family:"Courier New",monospace}
@@ -30,9 +27,14 @@
   .plate{position:fixed;inset:0;z-index:2;display:flex;flex-direction:column;
     align-items:center;justify-content:center;gap:34px;text-align:center;will-change:transform}
 
-  .big{position:relative;font-size:min(11vw,78px);font-weight:400;letter-spacing:4px;
-    font-family:"VT323","Courier New",monospace;
-    text-transform:uppercase;color:#eef1ea;animation:flick 2.1s steps(1) infinite}
+  .big{position:relative;font-size:min(8vw,58px);font-weight:bold;letter-spacing:normal;
+    font-family:Arial,Helvetica,sans-serif;white-space:nowrap;
+    color:#eef1ea;animation:flick 2.1s steps(1) infinite}
+  /* the one thing wrong with an otherwise completely ordinary heading --
+     a single letter set in a different, equally mundane font, like it was
+     typed on another machine and pasted in */
+  .big .odd{font-family:"Times New Roman",Times,serif;display:inline-block;
+    transform:translateY(3px) rotate(-3deg)}
   .big::before,.big::after{content:attr(data-text);position:absolute;left:0;top:0;width:100%}
   .big::before{color:#ff3b3b;transform:translate(-2px,0);mix-blend-mode:screen;animation:sh1 1.6s steps(1) infinite}
   .big::after {color:#3bd8ff;transform:translate(2px,0); mix-blend-mode:screen;animation:sh2 1.3s steps(1) infinite}
@@ -49,9 +51,9 @@
 
   /* a corrupted double of the same phrase, slammed on screen and gone --
      no new words, just the existing title breaking apart for a beat */
-  .ghost{position:fixed;z-index:4;pointer-events:none;font-weight:400;letter-spacing:4px;
-    font-family:"VT323","Courier New",monospace;
-    text-transform:uppercase;color:#ff3b3b;mix-blend-mode:screen;opacity:0;white-space:nowrap}
+  .ghost{position:fixed;z-index:4;pointer-events:none;font-weight:bold;letter-spacing:normal;
+    font-family:Arial,Helvetica,sans-serif;
+    color:#ff3b3b;mix-blend-mode:screen;opacity:0;white-space:nowrap}
 
   /* a single frame of wrongness, never a repeating strobe */
   #invert{position:fixed;inset:0;z-index:6;pointer-events:none;background:#fff;mix-blend-mode:difference;opacity:0}
@@ -82,7 +84,7 @@
   <div id="invert"></div>
 
   <div class="plate" id="plate">
-    <div class="big" data-text="You are not crazy">You are not crazy</div>
+    <div class="big" data-text="You are not crazy">You are not cra<span class="odd">z</span>y</div>
     <div class="lines">
       <div class="in">the rest of it is written down &mdash; <a href="ledger/">open the ledger</a></div>
       <div class="in">if you need to ask, ask him: <a id="mail" href="mailto:anunusualfriend00@gmail.com">anunusualfriend00@gmail.com</a></div>
