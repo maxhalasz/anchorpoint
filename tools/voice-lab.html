@@ -119,6 +119,13 @@
     </label>
   </div>
 
+  <div class="panel" id="draftNotice" style="max-width:1200px;display:none;margin-bottom:10px">
+    <span></span>
+    <button type="button" data-act="ok">ok</button>
+    <button type="button" data-act="discard">descartar e começar do zero</button>
+  </div>
+  <div class="sub" id="draftChip" style="margin:0"></div>
+
   <div class="transport">
     <button id="playBtn" disabled>&#9658; play</button>
     <canvas id="wave"></canvas>
@@ -133,6 +140,7 @@
 
   <div class="tabs" id="tabBar">
     <button class="tabBtn" data-tab="voz">Voz</button>
+    <button class="tabBtn" data-tab="terror">Terror</button>
     <button class="tabBtn" data-tab="antes">Antes</button>
     <button class="tabBtn" data-tab="durante">Durante</button>
     <button class="tabBtn" data-tab="depois">Depois</button>
@@ -195,6 +203,10 @@
     </div>
   </div>
 
+  <div class="tabPage" data-tab="terror">
+    <div id="modBox" style="max-width:1200px"></div>
+  </div>
+
   <div class="tabPage" data-tab="antes">
     <p class="sub">Camadas que tocam ANTES da gravação principal começar, preenchendo a "duração" abaixo
       em silêncio &mdash; o intro da chamada/fita. Marcar a caixa já toca uma prévia na hora; pro efeito
@@ -251,6 +263,8 @@
 
 <script src="vendor/soundtouch/formant-correction.bundle.js"></script>
 <script src="vendor/lamejs/lame.min.js"></script>
+<script src="voice-mod.js"></script>
+<script src="voice-draft.js"></script>
 <script>
 (function(){
 
@@ -991,7 +1005,8 @@
       disguiseOn: voiceChecks.disguiseOn.checked, phoneOn: voiceChecks.phoneOn.checked, reverbOn: voiceChecks.reverbOn.checked,
       beforeDur: Math.max(0, +document.getElementById('beforeDur').value || 0),
       afterDur: Math.max(0, +document.getElementById('afterDur').value || 0),
-      targetDur: Math.max(0, +document.getElementById('targetDur').value || 0)
+      targetDur: Math.max(0, +document.getElementById('targetDur').value || 0),
+      mod: modUI.get()
     };
   }
 
@@ -999,9 +1014,9 @@
   // the size/duration estimate below (needs the same number) -- one place so
   // they can't quietly drift apart
   function computeVoiceDur(opts, voiceBuf, voiceOffset){
-    var natDur = (voiceBuf.duration - (voiceOffset || 0)) / (opts.speed || 1);
-    var loopVoice = opts.targetDur > 0 && opts.targetDur > natDur;
-    return { voiceDur: loopVoice ? opts.targetDur : natDur, loopVoice: loopVoice };
+    var plan = VoiceMod.plan({ base: opts.speed || 1, mod: opts.mod, bufDur: voiceBuf.duration,
+      u0: voiceOffset || 0, targetDur: opts.targetDur });
+    return { voiceDur: plan.dur, loopVoice: plan.loop, plan: plan };
   }
 
   // live "how big will this actually be" readout -- WAV size is EXACTLY
@@ -1016,7 +1031,7 @@
     if(!rawBuffer){ estimateRow.textContent = ' '; return; }
     var opts = readVoiceOpts();
     var vc = computeVoiceDur(opts, rawBuffer);
-    var totalDur = opts.beforeDur + vc.voiceDur + opts.afterDur;
+    var totalDur = opts.beforeDur + vc.voiceDur + opts.afterDur + VoiceMod.tailFor(opts.mod);
     var ch = rawBuffer.numberOfChannels;
     var wavMB = (totalDur * rawBuffer.sampleRate * 2 * ch) / 1e6;
     var mp3MB = (totalDur * (128000/8)) / 1e6;
@@ -1106,10 +1121,19 @@
     applyZone('before', preset.before);
     applyZone('during', preset.during);
     applyZone('after', preset.after);
+    modUI.set(preset.mod);
     statusEl.textContent = 'preset aplicado: ' + preset.name;
     pushLiveVoiceParams();
     updateEstimate();
   }
+
+  var draft = null, lastFrac = 0;
+  var modUI = null;
+  modUI = VoiceMod.ui(document.getElementById('modBox'), function(){
+    if(rawBuffer){ drawPlayhead(lastFrac); updateEstimate(); }
+    if(playing) restartSoon();
+    if(draft) draft.note();
+  });
 
   var presetRow = document.getElementById('presetRow');
   PRESETS.forEach(function(preset){
@@ -1218,7 +1242,7 @@
     placeZone('before', t0, beforeDur);
     var voiceStart = t0 + beforeDur;
     var chain = buildVoiceChain(ctx, master, opts);
-    var src = ctx.createBufferSource(); src.buffer = voiceBuf; src.playbackRate.value = speed;
+    var src = ctx.createBufferSource(); src.buffer = voiceBuf;
     if(loopVoice){ src.loop = true; src.loopStart = 0; src.loopEnd = voiceBuf.duration; }
     // constructing a FormantCorrectionNode throws unless its worklet module was
     // already registered on THIS context (register() is async, called from
@@ -1226,23 +1250,25 @@
     // construction itself, so a registration failure degrades to "plays
     // without live disguise" instead of the whole preview silently failing
     var formantNode = null;
+    var fxIn = VoiceMod.buildFx(ctx, chain.input, opts.mod, vc.plan, voiceBuf, voiceStart);
+    VoiceMod.applyRate(src.playbackRate, vc.plan, voiceStart);
     if(liveDisguise && window.SoundTouchFormant && formantRegistered.has(ctx)){
       try{
         formantNode = new SoundTouchFormant.FormantCorrectionNode({ context: ctx, outputChannelCount: 1 });
         formantNode.pitchSemitones.value = opts.disguiseOn ? opts.pitch : 0;
         formantNode.formantStrength.value = opts.formant;
-        src.connect(formantNode); formantNode.connect(chain.input);
+        src.connect(formantNode); formantNode.connect(fxIn);
       } catch(err){
         formantNode = null;
-        src.connect(chain.input);
+        src.connect(fxIn);
       }
     } else {
-      src.connect(chain.input);
+      src.connect(fxIn);
     }
     src.start(voiceStart, voiceOffset);
     if(loopVoice) src.stop(voiceStart + voiceDur);   // otherwise a looped source plays forever
     placeZone('during', voiceStart, voiceDur);
-    var afterStart = voiceStart + voiceDur;
+    var afterStart = voiceStart + voiceDur + VoiceMod.tailFor(opts.mod);
     placeZone('after', afterStart, afterDur);
 
     // reverb send (parallel wet path) + dry path, both to destination -- kept
@@ -1255,7 +1281,7 @@
     ctx.createOscillator = origOsc; ctx.createBufferSource = origBuf;   // tracking done, restore
 
     return {
-      voiceSrc: src, total: t0 + beforeDur + voiceDur + afterDur,
+      voiceSrc: src, total: t0 + beforeDur + voiceDur + VoiceMod.tailFor(opts.mod) + afterDur, plan: vc.plan,
       beforeDur: beforeDur, voiceStart: voiceStart, voiceDur: voiceDur, speed: speed, voiceOffset: voiceOffset,
       live: { ctx:ctx, src:src, formantNode:formantNode, chain:chain, reverbSend:reverbSend, conv:conv,
                allSources:allSources, lastRoomKey: Math.round(opts.roomSize*20) }
@@ -1270,6 +1296,7 @@
       exportBtn=document.getElementById('exportBtn'), statusEl=document.getElementById('status'),
       clockEl=document.getElementById('clock'), wave=document.getElementById('wave');
 
+  var loadTicket = 0;
   var ac=null, rawBuffer=null, fileName='audio', playing=false, playSrc=null, rafId=null;
 
   dropZone.addEventListener('click', function(){ fileInput.click(); });
@@ -1290,22 +1317,33 @@
   // that's never touched for low latency actually wants
   function getAc(){ if(!ac){ var Ctx=window.AudioContext||window.webkitAudioContext; ac=new Ctx({latencyHint:'playback'}); } return ac; }
 
+  var mainAudio = null;   // o que está carregado como principal (vai pro rascunho)
   function loadFile(file){
+    var ticket = ++loadTicket, done;
+    var loaded = new Promise(function(r){ done = r; });
     fileName = file.name.replace(/\.[^.]+$/, '');
     fileInfo.textContent = 'carregando ' + file.name + '…';
     var reader = new FileReader();
     reader.onload = function(){
       var localAc = getAc();
       localAc.decodeAudioData(reader.result.slice(0), function(buf){
+        done();
+        if(ticket !== loadTicket) return;
+        stopPlayback();
+        if(mainAudio && mainAudio.name !== file.name) clearMarks();
+        mainAudio = { type:'file', name:file.name, blob:file };
+        if(draft) draft.note();
         rawBuffer = buf;
         fileInfo.textContent = file.name + ' — ' + fmt(buf.duration) + ', ' + buf.sampleRate + 'Hz';
         playBtn.disabled = false; exportBtn.disabled = false;
         drawWave(buf); updateEstimate();
       }, function(err){
+        done();
         fileInfo.textContent = 'não consegui decodificar esse arquivo (' + (err && err.message || err) + ')';
       });
     };
     reader.readAsArrayBuffer(file);
+    return loaded;
   }
 
   // lets a library sample (e.g. "The Factory Walk") become the main track
@@ -1317,7 +1355,13 @@
     if(!entry) return;
     fileName = id.replace(/_/g, '-');
     fileInfo.textContent = 'carregando ' + label + '…';
-    loadSampleBuffer(id).then(function(buf){
+    var ticket = ++loadTicket;
+    return loadSampleBuffer(id).then(function(buf){
+      if(ticket !== loadTicket) return;
+      stopPlayback();
+      if(mainAudio && mainAudio.id !== id) clearMarks();
+      mainAudio = { type:'sample', id:id };
+      if(draft) draft.note();
       rawBuffer = buf;
       fileInfo.textContent = label + ' — ' + fmt(buf.duration) + ', ' + buf.sampleRate + 'Hz';
       playBtn.disabled = false; exportBtn.disabled = false;
@@ -1345,6 +1389,13 @@
   // container is shown.
   var tabBtns = [].slice.call(document.querySelectorAll('.tabBtn'));
   var tabPages = [].slice.call(document.querySelectorAll('.tabPage'));
+  var restartTimer = null;
+  function restartSoon(){
+    clearTimeout(restartTimer);
+    restartTimer = setTimeout(function(){ if(playing && currentLive) startPlayback(currentLive.pos || 0); }, 250);
+  }
+  function clearMarks(){ var m = modUI.get(); if(m.marks.length){ m.marks = []; modUI.set(m); } }
+
   function showTab(name){
     tabBtns.forEach(function(b){ b.classList.toggle('active', b.dataset.tab === name); });
     tabPages.forEach(function(p){ p.classList.toggle('active', p.dataset.tab === name); });
@@ -1354,6 +1405,36 @@
   var startTab = 'voz';
   try{ var savedTab = localStorage.getItem('voicelab_tab'); if(savedTab) startTab = savedTab; }catch(e){}
   showTab(startTab);
+
+  var draftIds = ['pitch','formant','speed','phoneLo','phoneHi','compand','compress','roomSize','reverbWet',
+    'disguiseOn','phoneOn','reverbOn','beforeDur','afterDur','targetDur','exportFormat','mainSampleSelect'];
+  draft = VoiceDraft.init({
+    collect: function(){
+      var c = {};
+      draftIds.forEach(function(id){ var e = document.getElementById(id); c[id] = e.type === 'checkbox' ? e.checked : e.value; });
+      return { v:1, controls:c, zones:state, mod:modUI.get() };
+    },
+    apply: function(d){
+      draftIds.forEach(function(id){
+        if(d.controls[id] === undefined) return;
+        var e = document.getElementById(id);
+        if(e.type === 'checkbox') e.checked = d.controls[id]; else e.value = d.controls[id];
+      });
+      Object.keys(panelFor).forEach(function(id){ panelFor[id].classList.toggle('off', !voiceChecks[id].checked); });
+      syncVoiceVals();
+      ['before','during','after'].forEach(function(z){
+        ZONE_ELEMENTS.forEach(function(key){ if(d.zones[z] && d.zones[z][key]) setZoneElement(z, key, d.zones[z][key]); });
+      });
+      modUI.set(d.mod);
+    },
+    audio: function(){ return mainAudio; },
+    loadAudio: function(a){
+      var marks = modUI.get().marks.slice();
+      var p = a.type === 'sample' ? loadSampleAsMain(a.id, (SAMPLE_LIBRARY_BY_ID[a.id] || {}).label)
+        : loadFile(new File([a.blob], a.name, {type:a.blob.type}));
+      return Promise.resolve(p).then(function(){ var m = modUI.get(); m.marks = marks; modUI.set(m); if(rawBuffer) drawPlayhead(0); });
+    }
+  });
 
   function fmt(s){ s=Math.max(0,s|0); return (s/60|0)+':'+String(s%60).padStart(2,'0'); }
 
@@ -1391,11 +1472,19 @@
     var x = Math.max(0, Math.min(wave.width-2, Math.round(frac*wave.width)));
     ctx2d.fillStyle = 'rgba(224,160,90,.9)';
     ctx2d.fillRect(x,0,2,wave.height);
+    if(modUI && rawBuffer){
+      ctx2d.fillStyle = 'rgba(217,90,90,.85)';
+      modUI.get().marks.forEach(function(mk){
+        ctx2d.fillRect(Math.round(mk.u/rawBuffer.duration*wave.width), 0, Math.max(2, mk.len/rawBuffer.duration*wave.width), 5*devicePixelRatio);
+      });
+    }
+    lastFrac = frac;
   }
   wave.addEventListener('click', function(e){
     if(!rawBuffer) return;
     var rect = wave.getBoundingClientRect();
     var frac = Math.max(0, Math.min(1, (e.clientX-rect.left)/rect.width));
+    if(e.shiftKey){ modUI.addMark(frac * rawBuffer.duration); return; }
     startPlayback(frac * rawBuffer.duration);
   });
 
@@ -1417,7 +1506,9 @@
     if(!currentLive) return;
     var opts = readVoiceOpts();
     var ctx = currentLive.ctx, now = ctx.currentTime, chain = currentLive.chain;
-    if(currentLive.src) currentLive.src.playbackRate.value = opts.speed;
+    // com modulação a velocidade é uma curva agendada: mudar exige recomeçar do mesmo ponto
+    if(currentLive.plan.variable || (opts.mod && opts.mod.on)){ if(opts.speed !== currentLive.plan.base) restartSoon(); }
+    else { if(currentLive.src) currentLive.src.playbackRate.value = opts.speed; currentLive.livePlanBase = opts.speed; }
     if(currentLive.formantNode){
       currentLive.formantNode.pitchSemitones.value = opts.disguiseOn ? opts.pitch : 0;
       currentLive.formantNode.formantStrength.value = opts.formant;
@@ -1482,6 +1573,7 @@
       starting = false; playBtn.disabled = false;
       var timeline = buildTimeline(localAc, localAc.destination, opts, rawBuffer, true, voiceSeek);
       currentLive = timeline.live;
+      currentLive.plan = timeline.plan; currentLive.timeline = timeline;
       playSrc = timeline.voiceSrc; playing = true; playBtn.textContent = '■ stop';
       var t0 = performance.now();
       (function tick(){
@@ -1490,8 +1582,10 @@
         clockEl.textContent = fmt(el) + ' / ' + fmt(timeline.total);
         var voiceElapsed = el - timeline.beforeDur;                 // time within the voice zone
         if(voiceElapsed >= 0 && voiceElapsed <= timeline.voiceDur){
-          var bufPos = timeline.voiceOffset + voiceElapsed*timeline.speed;
-          drawPlayhead(bufPos / rawBuffer.duration);
+          var bufPos = timeline.plan.variable ? timeline.plan.posAt(voiceElapsed)
+            : timeline.voiceOffset + voiceElapsed*(currentLive.livePlanBase || timeline.speed);
+          currentLive.pos = bufPos % rawBuffer.duration;
+          drawPlayhead(currentLive.pos / rawBuffer.duration);
         } else if(voiceElapsed < 0){
           drawPlayhead(timeline.voiceOffset / rawBuffer.duration);  // still in "before"
         } else {
@@ -1524,7 +1618,7 @@
 
     pass1.then(function(voiceBuf){
       statusEl.textContent = 'renderizando (2/2)…';
-      var estTotal = opts.beforeDur + computeVoiceDur(opts, voiceBuf).voiceDur + opts.afterDur + 0.5;
+      var estTotal = opts.beforeDur + computeVoiceDur(opts, voiceBuf).voiceDur + VoiceMod.tailFor(opts.mod) + opts.afterDur + 0.5;
       var OfflineCtx = window.OfflineAudioContext || window.webkitOfflineAudioContext;
       // match the export's channel count to the source instead of forcing
       // stereo -- a mono recording exported "in stereo" was silently
