@@ -1,0 +1,74 @@
+/* =========================================================================
+   PITCH B — "DRY" / occult-archival decay. Grounded in two real references
+   studied before building (per standing note: analog-horror web, studied
+   live this session): angusnicneven.com/Terminal00 (ornamental ASCII/pixel
+   sigils framing the page, dithered duotone cellular/organic imagery behind
+   the text, a vertical column of small ticking glyphs in the margin, a
+   shattered/glitched portrait as an intrusion) and fauux.neocities.org
+   (pure black, ONE glow colour for both text and images, fullwidth unicode
+   spacing, thin rule, deliberately archaic nav).
+
+   Same tier system as pitch A: bio-mild / bio-med / bio-extreme reused here
+   too (a page only loads ONE pitch's CSS, so the class names don't collide
+   in practice) — kept as occ-mild / occ-med / occ-extreme to stay unambiguous
+   when both pitches are referenced side by side in the same proposal.
+   ========================================================================= */
+
+:root{
+  --occ-ink:#b08a6a;
+  --occ-glow:#8a2f3a;
+  --occ-dim:#4a3a2c;
+}
+
+/* fullwidth-ish letter spacing on anything marked .occ-wide, cheap echo of
+   the ００ｗｉｄｅ unicode look without hand full-width-ing every string */
+.occ-wide{letter-spacing:.32em}
+
+/* ---- top/bottom box-drawing frame --------------------------------------- */
+.occ-frame{position:fixed;left:0;right:0;z-index:3;pointer-events:none;
+  font-family:"Courier New",monospace;font-size:11px;letter-spacing:2px;
+  color:var(--occ-dim);white-space:nowrap;overflow:hidden;opacity:.55;
+  text-shadow:0 0 6px rgba(138,47,58,.25)}
+.occ-frame.top{top:0;padding:3px 0}
+.occ-frame.bot{bottom:0;padding:3px 0}
+body.occ-med .occ-frame,body.occ-extreme .occ-frame{color:var(--occ-ink);opacity:.7}
+body.occ-extreme .occ-frame{text-shadow:0 0 10px rgba(138,47,58,.45)}
+
+/* ---- vertical ticker column, left margin -------------------------------- */
+.occ-ticker{position:fixed;left:6px;top:8%;bottom:8%;width:14px;z-index:3;
+  pointer-events:none;overflow:hidden;font-family:"Courier New",monospace;
+  font-size:9px;line-height:15px;color:var(--occ-glow);opacity:.32;
+  text-align:center;display:none}
+body.occ-med .occ-ticker,body.occ-extreme .occ-ticker{display:block}
+body.occ-extreme .occ-ticker{opacity:.5}
+
+/* ---- corner sigils, hand-drawn geometric SVG, not photographic ---------- */
+.occ-sigil{position:fixed;width:46px;height:46px;z-index:3;pointer-events:none;
+  opacity:0;background-repeat:no-repeat;background-size:contain;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg fill='none' stroke='%238a2f3a' stroke-width='1.6'%3E%3Ccircle cx='50' cy='50' r='40'/%3E%3Ccircle cx='50' cy='50' r='26'/%3E%3Cpath d='M50 10 L50 90 M10 50 L90 50 M22 22 L78 78 M78 22 L22 78'/%3E%3Cpath d='M50 18 L62 50 L50 82 L38 50 Z'/%3E%3C/g%3E%3C/svg%3E")}
+body.occ-med .occ-sigil,body.occ-extreme .occ-sigil{opacity:.3}
+body.occ-extreme .occ-sigil{opacity:.5}
+.occ-sigil.tl{top:14px;left:14px}
+.occ-sigil.br{bottom:18px;right:14px;transform:rotate(180deg)}
+
+/* ---- faint background wash: duotone noise instead of a clean gradient,
+   same "grown, not designed" logic as pitch A, bordeaux/brass instead of
+   green/violet ---------------------------------------------------------- */
+.occ-wash{position:fixed;inset:-10%;pointer-events:none;
+  /* no z-index: must be the first element in <body> to paint behind every
+     page's own content regardless of that page's own stacking scheme */
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='520' height='520'%3E%3Cfilter id='w'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.012' numOctaves='4' seed='41'/%3E%3CfeColorMatrix values='0 0 0 0 0.34 0 0 0 0 0.16 0 0 0 0 0.11 0 0 3.4 0 -1.55'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23w)'/%3E%3C/svg%3E");
+  background-size:460px 460px;mix-blend-mode:screen;opacity:0}
+body.occ-mild .occ-wash{opacity:.08}
+body.occ-med .occ-wash{opacity:.16}
+body.occ-extreme .occ-wash{opacity:.26}
+
+/* ---- the rare intrusion: a duotoned real engraving/manuscript image,
+   full-bleed, brief. Only extreme tier. ------------------------------------ */
+.occ-flash{position:fixed;inset:0;z-index:5;pointer-events:none;opacity:0;
+  background-size:cover;background-position:center;mix-blend-mode:screen;
+  filter:contrast(1.3) brightness(1.5);transition:opacity .1s ease-out}
+.occ-flash.on{opacity:.65;transition:opacity .04s ease-in}
+
+/* text that leans into the register: thin bordeaux glow, used sparingly */
+.occ-glow-text{color:var(--occ-ink);text-shadow:0 0 8px rgba(138,47,58,.35)}

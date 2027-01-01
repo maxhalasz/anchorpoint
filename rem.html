@@ -108,8 +108,39 @@
         .catch(function(){ metalBuf = null; });
 
       metalLoop();
+      breathLoop();
       window.addEventListener('pagehide', function(){ try{ ac.close(); }catch(e){} });
     }catch(e){ ac = null; }
+  }
+
+  // an irregular, barely-there breathing texture under the rumble — not
+  // rhythmic enough to read as a heartbeat, just an uneven inhale/exhale
+  // swell of filtered noise. kept separate from metalHit()/metalLoop() on
+  // purpose: different timing, different register, doesn't touch the
+  // existing rumble/sub/metal chain above.
+  function breath(){
+    if(!ac || !alive) return;
+    var t = ac.currentTime;
+    var b = ac.createBuffer(1, ac.sampleRate*3, ac.sampleRate), d = b.getChannelData(0);
+    for(var i=0;i<d.length;i++) d[i] = Math.random()*2-1;
+    var src = ac.createBufferSource(); src.buffer = b;
+    var bp = ac.createBiquadFilter(); bp.type='bandpass'; bp.Q.value = 0.9;
+    var f0 = 380 + Math.random()*260, f1 = f0 * (1.6 + Math.random()*0.6);
+    var dur = 2.6 + Math.random()*2.2;
+    bp.frequency.setValueAtTime(f0, t);
+    bp.frequency.linearRampToValueAtTime(f1, t + dur*0.55);
+    bp.frequency.linearRampToValueAtTime(f0*0.85, t + dur);
+    var g = ac.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.05 + Math.random()*0.03, t + dur*0.5);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    src.connect(bp); bp.connect(g); g.connect(master);
+    src.start(t); src.stop(t + dur + 0.1);
+  }
+  function breathLoop(){
+    if(!alive) return;
+    breath();
+    setTimeout(breathLoop, 3400 + Math.random()*3200);
   }
 
   function metalHit(){
