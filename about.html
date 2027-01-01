@@ -10,8 +10,7 @@
     line-height:1.5;margin:0}
   a{color:#0000ee}a:visited{color:#551a8b}
   .wrap{max-width:620px;margin:0 auto;padding:26px 16px 60px}
-  h1{font-size:26px;color:#2e5d3b;margin:0 0 4px;letter-spacing:.5px}
-  .sub{font-style:italic;color:#4a7c59;font-size:14px;margin-bottom:18px}
+  h1{font-size:26px;color:#2e5d3b;margin:0 0 16px;letter-spacing:.5px}
   hr{border:0;border-top:1px solid #9bb79f;margin:18px 0}
 
   .portrait{float:left;width:270px;margin:2px 18px 10px 0}
@@ -23,11 +22,6 @@
   p{margin:0 0 13px}
   .sig{font-style:italic;margin-top:16px}
 
-  .yst{clear:both;border-left:3px solid #9bb79f;padding:4px 0 4px 12px;margin:18px 0 0;color:#333}
-  .yst:empty{display:none}
-  .yst .m{white-space:pre-wrap}
-  .yst .n{font-style:italic;color:#5c6b3a;font-size:14px;margin-top:6px}
-
   .foot{clear:both;font-size:12px;color:#333;font-family:Verdana,Arial,sans-serif;margin-top:30px;line-height:1.8}
   .foot a{color:#333}
   .stamp{font-family:Verdana,Arial,sans-serif;font-size:11px;color:#6a6a6a;margin-top:8px}
@@ -37,37 +31,35 @@
 <body>
 <div class="wrap">
   <h1>About</h1>
-  <div class="sub">this page is edited rarely</div>
 
   <div class="portrait">
     <img src="img/author.jpg" alt="a figure on a porch, backlit, face in shadow">
     <div class="cap">This is the most of my face I am comfortable putting
-    somewhere it can be copied. <!-- TEXT: Max --></div>
+    on the internet <!-- TEXT: Max --></div>
   </div>
 
-  <p>I do not use my name here. If you have one for me from somewhere else,
-  keep it to yourself. It does me no good to find it typed into a box on my own
-  site, and it does you no good either. A name is a way in. This whole place was
-  built as a safe haven, a place where people can find comfort with their own.
-  <!-- TEXT: Max --></p>
+  <p>I don't use my name here. If you have one for me from somewhere else, I
+  ask of you to not share it in this forum for personal reasons. It does me no
+  good to find it typed into a box on my own site. A name is a way in. This
+  whole place was built as a safe haven, a place where people can find comfort
+  with their own. <!-- TEXT: Max --></p>
 
-  <p>AnchorPoint runs off a home computer that is older than anything else I
-  own, on a connection I understand end to end. If the page looks like it was
-  put together a few years ago, please do not complain, that was the last
-  cosmetic decision I plan to make about it. Give my old box a break.
-  <!-- TEXT: Max --></p>
+  <p>AnchorPoint is a passion project running off a home computer that is
+  older than anything else I own. If the page looks like it was put together a
+  few years ago, please don't complain, that was the last cosmetic decision I
+  plan to make about it, which already was a pain in the ass. Give my old box a
+  break. <!-- TEXT: Max --></p>
 
-  <p>I had a bad couple of years. I am not going to lay it out here and make
-  this about me. What matters is how it ended: with me finally taking a hold of
-  things I thought I would never have, and the a long stretch of trying to read
-  further and finding every next door shut, sealed, or already gone.
-  <!-- TEXT: Max --></p>
+  <p>I had a bad couple of years. For the longest time I hoped it would go
+  away by itself, but some things don't. You have to look for it, reach out to
+  it. But let's not make this about me. What matters is how it ended: with me
+  finally taking a hold of things I thought I would never have, and finding
+  some peace with my troubles. <!-- TEXT: Max --></p>
 
-  <p>I read everything that arrives. I usually cannot answer, and if I could I
-  would not, because an answer is a thread and threads get pulled, but we, as a
-  community, and a team make sure to be there for you. <!-- TEXT: Max --></p>
-
-  <div class="yst" id="yst"></div>
+  <p>I read everything that arrives. I usually cannot answer, because
+  answering is usually a complex thread that gets lives mixed up in weird
+  ways, but we, as a community, and a team make sure to be there for you in
+  the best way possible. You are never alone at AnchorPoint. <!-- TEXT: Max --></p>
 
   <p class="sig">&mdash; The Author</p>
 
@@ -78,19 +70,5 @@
   </div>
 </div>
 <!-- the front of the house. the record is kept somewhere else. -->
-<script>
-(function(){
-  var arr = [];
-  try{ arr = JSON.parse(localStorage.getItem('ap_sent') || '[]'); }catch(e){}
-  if(!arr.length) return;
-  var pick = arr[(Math.random() * arr.length) | 0];
-  var txt = pick && (typeof pick === 'string' ? pick : pick.t);
-  if(!txt) return;
-  var host = document.getElementById('yst');
-  var m = document.createElement('div'); m.className = 'm'; m.textContent = txt;
-  var n = document.createElement('div'); n.className = 'n'; n.textContent = 'you sent this one.';
-  host.appendChild(m); host.appendChild(n);
-})();
-</script>
 </body>
 </html>

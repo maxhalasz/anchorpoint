@@ -71,11 +71,6 @@
   .anon{font-size:13px;font-family:Verdana,Arial,sans-serif}
   .thanks{font-style:italic}
 
-  .snap{display:inline-block;width:150px;height:112px;border:2px solid #6f871f;background:#eef0e2;
-    color:#5c6b3a;font-family:Verdana,Arial,sans-serif;font-size:11px;text-align:center;
-    line-height:112px;margin:0 8px 6px 0;cursor:pointer;overflow:hidden}
-  .snap:hover{border-color:#2e5d3b}
-
   .foot{background:#dbe6d3;border-top:2px solid #2e5d3b;padding:12px 22px;
     font-size:12px;font-family:Verdana,Arial,sans-serif;color:#2b3b2b;line-height:1.7}
   .foot a{color:#2b3b2b;text-decoration:none}
@@ -96,10 +91,6 @@
   .dialog .row{margin:10px 0}
   .dialog button.win{background:#c8c8c8;border:2px outset #efefef;padding:4px 14px;cursor:pointer;font-size:12px}
   .dialog button.win:active{border-style:inset}
-  .dialog.big{width:560px}
-  .bigimg{width:100%;height:340px;border:2px solid #6f871f;background:#eef0e2;color:#5c6b3a;
-    text-align:center;line-height:340px;font-size:13px}
-
   body.pd .navlink.act{background:#2e5d3b;border-color:#1c3a25;color:#fff}
   body.pd .navlink.act:hover{background:#1c3a25}
   body.pd .btn.buy{background:#2e5d3b;border-color:#1c3a25;color:#fff}
@@ -118,7 +109,7 @@
     <img class="mark" src="img/anchor.png" alt="">
     <div>
       <h1 id="siteName">AnchorPoint</h1>
-      <div class="tag">Some things arrive only if you write them down.</div>
+      <div class="tag">Some things arrive only when they are needed.</div>
     </div>
   </div>
 
@@ -198,14 +189,6 @@
       <p><button class="btn buy" id="openDonate">Open the donations page</button></p>
     </div></div>
 
-    <div class="box"><div class="bar">Some pictures</div><div class="in">
-      <p>
-        <span class="snap" data-cap="the porch, morning">the porch, morning</span>
-        <span class="snap" data-cap="the lake road">the lake road</span>
-        <span class="snap" data-cap="notebook, page 40">notebook, page 40</span>
-      </p>
-    </div></div>
-
     <div class="box"><div class="bar">If it helps to know</div><div class="in">
       <ul class="stats">
         <li>In a given year, roughly one in five adults lives with a mental health condition.</li>
@@ -245,11 +228,6 @@
       </div>
       <div class="row" style="color:#444">No receipt kept.</div>
     </div>
-  </div></div>
-
-  <div class="overlay" id="ovImg"><div class="dialog big">
-    <div class="tb"><span id="imgTitle">Image</span><button data-close>&times;</button></div>
-    <div class="content"><div class="bigimg" id="bigimg">image</div></div>
   </div></div>
 
 <script>
@@ -320,11 +298,6 @@
     lk.href = 'img/eyes2.png';
   }
 
-  // 1 in 100: one of the picture squares opens to nothing
-  if(Math.random() < 0.01){
-    var sn = document.querySelectorAll('.snap');
-    if(sn.length) sn[Math.floor(Math.random() * sn.length)].setAttribute('data-black', '1');
-  }
   function eyesTakeover(){
     var v = document.createElement('div');
     v.id = 'eyes';
@@ -376,7 +349,6 @@
     palette:function(){ document.body.classList.toggle('pd'); },
     dream:  function(){ try{ localStorage.setItem('ap_gap','7'); localStorage.setItem('ap_pos','7'); }catch(e){} location.reload(); },
     fav:    function(){ setFaviconEye(); },
-    photo:  function(){ var s=document.querySelector('.snap'); if(s){ s.setAttribute('data-black','1'); s.click(); } },
     room:   function(){ try{ localStorage.setItem('ap_visits','60'); localStorage.setItem('ap_gap','7'); localStorage.setItem('ap_pos','8'); }catch(e){} location.reload(); },
     normal: fullReset,          // "back to normal" == a full wipe
     reset:  fullReset,
@@ -392,7 +364,7 @@
       '<br><button data-a="dream">dream</button> ' +
       '<button data-a="eyes">eyes</button> <button data-a="palette">palette</button>' +
       '<br><button data-a="fav">favicon</button> ' +
-      '<button data-a="photo">photo</button> <button data-a="room">room</button> ' +
+      '<button data-a="room">room</button> ' +
       '<button data-a="reset" style="color:#f99;font-weight:bold">reset everything</button>';
     dp.addEventListener('click', function(e){ var a = e.target.getAttribute('data-a'); if(a && window.AP[a]) window.AP[a](); });
     document.body.appendChild(dp);
@@ -510,19 +482,6 @@
     });
   });
 
-  document.querySelectorAll('.snap').forEach(function(s){
-    s.addEventListener('click', function(){
-      var cap = s.getAttribute('data-cap');
-      var black = s.hasAttribute('data-black');
-      document.getElementById('imgTitle').textContent = 'Image — ' + cap;
-      var bi = document.getElementById('bigimg');
-      bi.textContent = black ? '' : cap;
-      bi.style.background = black ? '#000' : '';
-      bi.style.borderColor = black ? '#000' : '';
-      openOv('ovImg');
-    });
-  });
-
   // ---- the site index: certain words open pages that are not on the menu ----
   // words are earned elsewhere (a page, a puzzle, the email). a real page just
   // opens. everything else is filed with no acknowledgement. TEXT/keys: Max
@@ -583,7 +542,7 @@
   function clickBlip(){ tone(1180, 0.05, 0.035, 'square'); }
   function sentBlip(){ tone(620, 0.07, 0.04, 'triangle'); setTimeout(function(){ tone(940, 0.09, 0.04, 'triangle'); }, 70); }
 
-  document.querySelectorAll('.navlink, .side .idx button, .box .btn, .snap, #donateBody .win').forEach(function(el){
+  document.querySelectorAll('.navlink, .side .idx button, .box .btn, #donateBody .win').forEach(function(el){
     el.addEventListener('click', clickBlip);
   });
   var sb = document.getElementById('sendBtn'); if(sb) sb.addEventListener('click', sentBlip);
