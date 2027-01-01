@@ -540,9 +540,9 @@
     'you sent this one': 'yousentthisone.html',
     'yousentthisone': 'yousentthisone.html'
   };
-  // the way under only exists while the front page is dreaming -- this box
-  // (typing a bare word here, not a browser address bar) was always fine
-  if(dreaming){ AP_INDEX['dreamscape'] = 'rem.html'; AP_INDEX['the room'] = 'rem.html'; }
+  // the bare word here always sends to rem (this box, not a browser address bar)
+  AP_INDEX['dreamscape'] = 'rem.html';
+  AP_INDEX['the room'] = 'rem.html';
 
   var idxIn = document.getElementById('idxIn'),
       idxGo = document.getElementById('idxGo'),
