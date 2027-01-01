@@ -17,24 +17,23 @@
 .g1-text::before,.g1-text::after{
   content:attr(data-text);position:absolute;inset:0;pointer-events:none;
 }
-.g1-text::before{color:var(--g1-a);mix-blend-mode:screen;opacity:.55;
-  animation:g1t1 4.4s steps(2) infinite}
-.g1-text::after{color:var(--g1-b);mix-blend-mode:screen;opacity:.5;
-  animation:g1t2 3.7s steps(2) infinite}
-/* idle: a slow, barely-there tremor. most of each cycle sits near 0 offset --
-   this is NOT supposed to read as constant noise, just a held breath that
-   occasionally twitches */
+.g1-text::before{color:var(--g1-a);mix-blend-mode:screen;opacity:.75;
+  animation:g1t1 1.6s steps(2) infinite}
+.g1-text::after{color:var(--g1-b);mix-blend-mode:screen;opacity:.7;
+  animation:g1t2 1.3s steps(2) infinite}
+/* idle: meant to read as constantly unstable, not an occasional twitch --
+   the offset state is the majority of the cycle now, only briefly settling */
 @keyframes g1t1{
-  0%,82%,100%{clip-path:inset(0 0 0 0);transform:translate(0,0)}
-  84%{clip-path:inset(20% 0 60% 0);transform:translate(2px,-1px)}
-  88%{clip-path:inset(60% 0 8% 0);transform:translate(-2px,1px)}
-  92%{clip-path:inset(0 0 0 0);transform:translate(0,0)}
+  0%,46%{clip-path:inset(20% 0 60% 0);transform:translate(2px,-1px)}
+  55%{clip-path:inset(0 0 0 0);transform:translate(0,0)}
+  65%{clip-path:inset(60% 0 8% 0);transform:translate(-2px,1px)}
+  100%{clip-path:inset(20% 0 60% 0);transform:translate(2px,-1px)}
 }
 @keyframes g1t2{
-  0%,78%,100%{clip-path:inset(0 0 0 0);transform:translate(0,0)}
-  80%{clip-path:inset(55% 0 12% 0);transform:translate(-2px,1px)}
-  85%{clip-path:inset(8% 0 62% 0);transform:translate(2px,-1px)}
-  90%{clip-path:inset(0 0 0 0);transform:translate(0,0)}
+  0%,40%{clip-path:inset(55% 0 12% 0);transform:translate(-2px,1px)}
+  50%{clip-path:inset(0 0 0 0);transform:translate(0,0)}
+  72%{clip-path:inset(8% 0 62% 0);transform:translate(2px,-1px)}
+  100%{clip-path:inset(55% 0 12% 0);transform:translate(-2px,1px)}
 }
 /* during a page-wide burst, the text tremor spikes to the full researched
    amplitude (the tutorial's own 0/25/50/75/100 stops) */
@@ -55,12 +54,46 @@ body.g1-burst .g1-text::after{animation:g1b2 .3s steps(2) infinite;opacity:.75}
   100%{clip-path:inset(35% 0 40% 0);transform:translate(-4px,1px)}
 }
 
-/* ---- page-wide RGB-channel split filter, applied only during a burst ---- */
-body.g1-burst #g1-scope, body.g1-burst .g1-scope{
-  filter:url(#g1rgb);
-  animation:g1jit .3s steps(3) infinite;
+/* ---- page-wide RGB-channel split: a light version runs ALL the time so the
+   page reads as unstable on its own, not only during the rare burst spike ---- */
+.g1-scope{
+  filter:url(#g1rgb-lite);
+  animation:g1jitlite .6s steps(1) infinite;
 }
-@keyframes g1jit{0%{transform:translateX(0)}33%{transform:translateX(-3px)}66%{transform:translateX(3px)}100%{transform:translateX(0)}}
+/* an actual jitter -- fast, multi-directional, snaps between positions
+   (steps(1) = no easing, each stop is an abrupt jump) -- not a slow lean */
+@keyframes g1jitlite{
+  0%{transform:translate(0,0)}
+  8%{transform:translate(-2px,1px)}
+  16%{transform:translate(2px,-2px)}
+  24%{transform:translate(-1px,2px)}
+  32%{transform:translate(2px,1px)}
+  40%{transform:translate(-2px,-1px)}
+  48%{transform:translate(1px,2px)}
+  56%{transform:translate(-2px,1px)}
+  64%{transform:translate(2px,-1px)}
+  72%{transform:translate(-1px,-2px)}
+  80%{transform:translate(1px,2px)}
+  88%{transform:translate(-2px,0)}
+  96%{transform:translate(2px,1px)}
+  100%{transform:translate(0,0)}
+}
+/* during a burst the filter swaps to the full-strength split and the jitter
+   widens and speeds up considerably */
+body.g1-burst .g1-scope{
+  filter:url(#g1rgb);
+  animation:g1jit .18s steps(1) infinite;
+}
+@keyframes g1jit{
+  0%{transform:translate(0,0)}
+  14%{transform:translate(-4px,2px)}
+  28%{transform:translate(4px,-3px)}
+  42%{transform:translate(-3px,3px)}
+  56%{transform:translate(4px,1px)}
+  70%{transform:translate(-4px,-2px)}
+  84%{transform:translate(3px,3px)}
+  100%{transform:translate(-2px,0)}
+}
 
 /* a single dropped-frame stutter near the start of a burst */
 body.g1-burst{animation:g1drop .3s steps(1) 1}

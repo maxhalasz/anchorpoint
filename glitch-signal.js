@@ -17,6 +17,17 @@
       '<feOffset in="b" dx="3" dy="0" result="bo"/>' +
       '<feBlend in="ro" in2="g" mode="screen" result="rg"/>' +
       '<feBlend in="rg" in2="bo" mode="screen"/>' +
+    '</filter>' +
+    /* gentler, always-on version of the same split -- subtle fringing so
+       the page reads as "off" even between bursts */
+    '<filter id="g1rgb-lite" x="-20%" y="-20%" width="140%" height="140%">' +
+      '<feColorMatrix in="SourceGraphic" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="r"/>' +
+      '<feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="g"/>' +
+      '<feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="b"/>' +
+      '<feOffset in="r" dx="-2.4" dy="0" result="ro"/>' +
+      '<feOffset in="b" dx="2.4" dy="0" result="bo"/>' +
+      '<feBlend in="ro" in2="g" mode="screen" result="rg"/>' +
+      '<feBlend in="rg" in2="bo" mode="screen"/>' +
     '</filter>';
   document.body.insertBefore(svg, document.body.firstChild);
 
@@ -36,7 +47,7 @@
 
   function burst(){
     document.body.classList.add('g1-burst');
-    var end = performance.now() + 300 + Math.random()*150;
+    var end = performance.now() + 350 + Math.random()*250;
     (function loop(t){
       drawStatic();
       if(t < end){ burstRAF = requestAnimationFrame(loop); }
@@ -47,8 +58,10 @@
     })(performance.now());
     schedule();
   }
-  function schedule(){ setTimeout(burst, 7000 + Math.random()*13000); }
-  schedule();
+  function schedule(){ setTimeout(burst, 3000 + Math.random()*5000); }
+  // first burst fires fast so the page reads as "wrong" right away instead
+  // of needing a long wait to see anything beyond the (now always-on) fringe
+  setTimeout(burst, 900 + Math.random()*900);
 
   // debug/demo hook for screenshotting a mid-burst frame
   if(/[?&]forceburst\b/.test(location.search)){
