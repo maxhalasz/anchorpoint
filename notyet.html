@@ -167,51 +167,17 @@
   function schedule(){ setTimeout(tear, 3600 + Math.random()*5200); }
   schedule();
 
-  // ---- audio: a sharp, distorted, unstable ring. gesture-gated. ----
-  var ac = null, alive = true;
-  function startRing(){
+  // ---- audio: the real track (already slowed/reverbed/driven by hand,
+  // aud/notyet-theme.mp3), gesture-gated. the fade-in is timed off when the
+  // buffer actually starts, not off the gesture, so a slow fetch never
+  // eats into it. falls back to a bare soft pad if the file can't load.
+  var ac = null;
+  function startMusic(){
     if(ac) return;
     try{
       var Ctx = window.AudioContext || window.webkitAudioContext; ac = new Ctx();
-      var master = ac.createGain(); master.gain.value = 0; master.connect(ac.destination);
-
-      var o1 = ac.createOscillator(); o1.type = 'sine'; o1.frequency.value = 9200;
-      var o2 = ac.createOscillator(); o2.type = 'sine'; o2.frequency.value = 9260;
-      var mix = ac.createGain(); mix.gain.value = 0.5;
-      o1.connect(mix); o2.connect(mix);
-
-      var ws = ac.createWaveShaper(); ws.oversample = '4x';
-      var n = 44100, curve = new Float32Array(n);
-      for(var i = 0; i < n; i++){ var x = i*2/n - 1; curve[i] = Math.tanh(x*7)*0.8; }
-      ws.curve = curve;
-
-      var hp = ac.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 3200;
-
-      var lfo = ac.createOscillator(); lfo.type = 'sine'; lfo.frequency.value = 0.13;
-      var lfoG = ac.createGain(); lfoG.gain.value = 35;
-      lfo.connect(lfoG); lfoG.connect(o1.frequency); lfoG.connect(o2.frequency);
-
-      mix.connect(ws); ws.connect(hp); hp.connect(master);
-      o1.start(); o2.start(); lfo.start();
-      master.gain.linearRampToValueAtTime(0.07, ac.currentTime + 1.6);
-
-      (function stutter(){
-        if(!alive) return;
-        if(Math.random() < 0.5){
-          var t = ac.currentTime;
-          master.gain.cancelScheduledValues(t);
-          master.gain.setValueAtTime(master.gain.value, t);
-          master.gain.linearRampToValueAtTime(0.01, t + 0.03);
-          master.gain.linearRampToValueAtTime(0.07, t + 0.03 + Math.random()*0.1);
-        }
-        setTimeout(stutter, 420 + Math.random()*900);
-      })();
-
-      // ---- music: the real track (already slowed/reverbed/driven by hand,
-      // aud/notyet-theme.mp3) -- this is the dominant sound now; the ring
-      // above is just a thin wrongness sitting under it, almost gone in the
-      // mix. falls back to a bare soft pad if the file can't load.
       var musicMaster = ac.createGain(); musicMaster.gain.value = 0; musicMaster.connect(ac.destination);
+      function fadeIn(){ musicMaster.gain.linearRampToValueAtTime(0.55, ac.currentTime + 2.4); }
       function synthPad(){
         var t = ac.currentTime;
         [110, 146.83, 174.61].forEach(function(f){
@@ -219,19 +185,20 @@
           var g = ac.createGain(); g.gain.value = 0.12;
           o.connect(g); g.connect(musicMaster); o.start(t);
         });
+        fadeIn();
       }
       fetch('aud/notyet-theme.mp3').then(function(r){ if(!r.ok) throw 0; return r.arrayBuffer(); })
         .then(function(ab){ return ac.decodeAudioData(ab); })
         .then(function(buf){
           var s = ac.createBufferSource(); s.buffer = buf; s.loop = true; s.connect(musicMaster); s.start();
+          fadeIn();
         }).catch(synthPad);
-      musicMaster.gain.linearRampToValueAtTime(0.55, ac.currentTime + 2.4);
 
-      window.addEventListener('pagehide', function(){ alive = false; try{ ac.close(); }catch(e){} });
+      window.addEventListener('pagehide', function(){ try{ ac.close(); }catch(e){} });
     }catch(e){ ac = null; }
   }
   ['pointerdown','keydown','touchstart'].forEach(function(ev){
-    window.addEventListener(ev, startRing, { once: true, passive: true });
+    window.addEventListener(ev, startMusic, { once: true, passive: true });
   });
 })();
 </script>

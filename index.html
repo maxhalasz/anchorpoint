@@ -288,8 +288,13 @@
   document.getElementById('siteName').textContent = dreaming ? 'DreamScape' : 'AnchorPoint';
   document.title = dreaming ? 'DreamScape' : 'AnchorPoint';
   // the extra nav item: only in a dream, only long after the first visit, and rarely even then
+  // -- this link is the only legitimate way in, so it's the only place that earns the gate
   if(dreaming && visits > 50 && Math.random() < 0.18){
-    var rn = document.getElementById('roomNav'); if(rn) rn.hidden = false;
+    var rn = document.getElementById('roomNav');
+    if(rn){
+      rn.hidden = false;
+      rn.addEventListener('click', function(){ try{ sessionStorage.setItem('ap_gate_rem', '1'); }catch(e){} });
+    }
   }
 
   // 1 in 100: the site's amber accent quietly goes green
@@ -529,32 +534,22 @@
     'you sent this one': 'yousentthisone.html',
     'yousentthisone': 'yousentthisone.html'
   };
-  // the way under only exists while the front page is dreaming
-  if(dreaming){ AP_INDEX['dreamscape'] = 'rem.html'; AP_INDEX['the room'] = 'rem.html'; }
+  // the way under is never typed into existence, dreaming or not -- the
+  // only door is the rare nav link above; typing the word just files it
 
   var idxIn = document.getElementById('idxIn'),
       idxGo = document.getElementById('idxGo'),
       idxR  = document.getElementById('idxR');
   function idxSubmit(){
     var rawInput = idxIn.value;
-    // someone who has worked out that pages are "<word>.html" and is typing one in
-    var typedPage = /\.html?\s*$/i.test(rawInput);
     var q = normalize(rawInput.replace(/\.html?\s*$/i, ''));
     if(!q) return;
-    if(typedPage){
-      var onPath = dreaming && (q === 'dreamscape' || q === 'the room');
-      // only the sealed pages care — they cannot be jumped ahead of
-      if(!onPath && /^(dreamscape|the room|notcrazy|not crazy|you are not crazy)$/.test(q)){
-        location.href = 'notyet.html';
-        return;
-      }
+    // these are never typed into existence, with or without ".html", dreaming or not
+    if(/^(dreamscape|the room|notcrazy|not crazy|you are not crazy)$/.test(q)){
+      location.href = 'notyet.html';
+      return;
     }
-    if(AP_INDEX[q]){
-      if(dreaming && (q === 'dreamscape' || q === 'the room')){
-        try{ sessionStorage.setItem('ap_gate_rem', '1'); }catch(e){}
-      }
-      location.href = AP_INDEX[q]; return;
-    }
+    if(AP_INDEX[q]){ location.href = AP_INDEX[q]; return; }
     submitMessage('[index] ' + q);            // filed. the visitor is told nothing.
     idxR.textContent = (q === 'nyarlathotep') ? 'No.' : '';
     idxIn.value = '';
