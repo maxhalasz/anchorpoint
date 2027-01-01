@@ -100,7 +100,7 @@
   // noise rendered small then scaled up — full-screen per-pixel was the load hitch
   var c = document.getElementById('noise'), ctx = c.getContext('2d');
   var buf = document.createElement('canvas'), bx = buf.getContext('2d');
-  var BW = 220, BH = 220;
+  var BW = 150, BH = 150;
   buf.width = BW; buf.height = BH;
   function size(){ c.width = window.innerWidth; c.height = window.innerHeight; }
   size(); window.addEventListener('resize', size);
@@ -166,24 +166,38 @@
       var Ctx = window.AudioContext || window.webkitAudioContext; ac = new Ctx();
       master = ac.createGain(); master.gain.value = 0; master.connect(ac.destination);
 
-      // static bed -> muffled, like it's coming through a wall: a lowpass
-      // takes the top off instead of sharpening it, a narrow peaking hump
-      // gives it a hollow through-the-wall body, and the gain itself surges
-      // and recedes on its own irregular clock -- "aggressive" lives in the
-      // swell, not in the brightness, so it stays distant even at its loudest
+      // static bed -> muffled (lowpass + a peaking hump give it a hollow
+      // through-the-wall body, same as before) but now built from grains
+      // instead of one continuous loop: a short noise buffer re-fired every
+      // 15-45ms with its own short envelope and a little random pitch, 2-3
+      // overlapping at once -- the standard granular-synthesis recipe (fire
+      // short overlapping grains off an audio clock) -- so the texture reads
+      // as crunchy/grainy rather than a smooth hiss, even muffled this dark.
       var lp = ac.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=1000; lp.Q.value=0.3;
       var hump = ac.createBiquadFilter(); hump.type='peaking'; hump.frequency.value=330; hump.Q.value=1.1; hump.gain.value=8;
       var sg = ac.createGain(); sg.gain.value=0.38;
       lp.connect(hump); hump.connect(sg); sg.connect(master);
-      function synthBed(){
-        var b = ac.createBuffer(1, ac.sampleRate*2, ac.sampleRate), nd = b.getChannelData(0);
-        for(var i=0;i<nd.length;i++) nd[i] = (Math.random()*2-1);
-        var sn = ac.createBufferSource(); sn.buffer = b; sn.loop = true; sn.connect(lp); sn.start();
+
+      var grainBuf = ac.createBuffer(1, Math.floor(ac.sampleRate*0.14), ac.sampleRate);
+      (function(){ var gd = grainBuf.getChannelData(0); for(var gi=0; gi<gd.length; gi++) gd[gi] = Math.random()*2-1; })();
+      function grain(){
+        if(!ac || !live) return;
+        var t = ac.currentTime, dur = 0.05 + Math.random()*0.09;
+        var src = ac.createBufferSource(); src.buffer = grainBuf;
+        src.playbackRate.value = 0.6 + Math.random()*0.9;
+        var env = ac.createGain();
+        env.gain.setValueAtTime(0, t);
+        env.gain.linearRampToValueAtTime(0.4 + Math.random()*0.6, t + dur*0.25);
+        env.gain.linearRampToValueAtTime(0, t + dur);
+        src.connect(env); env.connect(lp);
+        src.start(t); src.stop(t + dur + 0.02);
       }
-      fetch('aud/tv-static.mp3').then(function(r){ if(!r.ok) throw 0; return r.arrayBuffer(); })
-        .then(function(ab){ return ac.decodeAudioData(ab); })
-        .then(function(buf){ var s = ac.createBufferSource(); s.buffer = buf; s.loop = true; s.connect(lp); s.start(); })
-        .catch(synthBed);
+      (function grainLoop(){
+        if(!live) return;
+        grain();
+        if(Math.random() < 0.45) grain();
+        setTimeout(grainLoop, 14 + Math.random()*30);
+      })();
       (function surge(){
         if(!live) return;
         var t = ac.currentTime;
