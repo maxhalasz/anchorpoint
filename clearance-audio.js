@@ -16,7 +16,7 @@
   try{ ctx = new AC(); }catch(e){ return; }
 
   var master = ctx.createGain();
-  master.gain.value = 0.06;
+  master.gain.value = 0.03;
   master.connect(ctx.destination);
 
   function unlock(){ if(ctx.state === 'suspended'){ ctx.resume().catch(function(){}); } }
@@ -102,7 +102,7 @@
   }
   var SEQ = buildMorse(PHRASE);
   var UNIT = 100;
-  var TONE_LEVEL = 0.08;
+  var TONE_LEVEL = 0.04;
 
   var tone = ctx.createOscillator();
   tone.type = 'sine'; tone.frequency.value = 600;
