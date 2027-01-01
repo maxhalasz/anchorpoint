@@ -18,6 +18,9 @@
 }catch(e){}})();
 </script>
 <title> </title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&display=swap" rel="stylesheet">
 <style>
   html,body{margin:0;height:100%;overflow:hidden;background:#000;color:#dfe3da}
   body{font-family:"Courier New",monospace}
@@ -27,8 +30,8 @@
   .plate{position:fixed;inset:0;z-index:2;display:flex;flex-direction:column;
     align-items:center;justify-content:center;gap:34px;text-align:center;will-change:transform}
 
-  .big{position:relative;font-size:min(11vw,76px);font-weight:bold;letter-spacing:1px;
-    font-family:Impact,"Arial Black","Haettenschweiler","Franklin Gothic Bold",sans-serif;
+  .big{position:relative;font-size:min(8.5vw,60px);font-weight:900;letter-spacing:2px;
+    font-family:"Cinzel Decorative",Cinzel,"Times New Roman",serif;
     text-transform:uppercase;color:#eef1ea;animation:flick 2.1s steps(1) infinite}
   .big::before,.big::after{content:attr(data-text);position:absolute;left:0;top:0;width:100%}
   .big::before{color:#ff3b3b;transform:translate(-2px,0);mix-blend-mode:screen;animation:sh1 1.6s steps(1) infinite}
@@ -46,8 +49,8 @@
 
   /* a corrupted double of the same phrase, slammed on screen and gone --
      no new words, just the existing title breaking apart for a beat */
-  .ghost{position:fixed;z-index:4;pointer-events:none;font-weight:bold;letter-spacing:1px;
-    font-family:Impact,"Arial Black","Haettenschweiler","Franklin Gothic Bold",sans-serif;
+  .ghost{position:fixed;z-index:4;pointer-events:none;font-weight:900;letter-spacing:2px;
+    font-family:"Cinzel Decorative",Cinzel,"Times New Roman",serif;
     text-transform:uppercase;color:#ff3b3b;mix-blend-mode:screen;opacity:0;white-space:nowrap}
 
   /* a single frame of wrongness, never a repeating strobe */
