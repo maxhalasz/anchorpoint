@@ -293,6 +293,15 @@
     var rn = document.getElementById('roomNav'); if(rn) rn.hidden = false;
   }
 
+  // dreamscape.html sends anyone who lands there without really earning it
+  // back here with this flag -- the eyes right now, dreaming from next load
+  try{
+    if(sessionStorage.getItem('ap_eyes') === '1'){
+      sessionStorage.removeItem('ap_eyes');
+      var probeEyes = new Image(); probeEyes.onload = eyesTakeover; probeEyes.src = 'img/eyes2.png';
+    }
+  }catch(e){}
+
   // 1 in 100: the site's amber accent quietly goes green
   if(Math.random() < 0.01) document.body.classList.add('pd');
 
@@ -531,8 +540,9 @@
     'you sent this one': 'yousentthisone.html',
     'yousentthisone': 'yousentthisone.html'
   };
-  // the room is only findable while the front page is already dreaming
-  if(dreaming){ AP_INDEX['the room'] = 'rem.html'; }
+  // the way under only exists while the front page is dreaming -- this box
+  // (typing a bare word here, not a browser address bar) was always fine
+  if(dreaming){ AP_INDEX['dreamscape'] = 'rem.html'; AP_INDEX['the room'] = 'rem.html'; }
 
   var idxIn = document.getElementById('idxIn'),
       idxGo = document.getElementById('idxGo'),
@@ -546,13 +556,6 @@
     if(!q) return;
     if(typedPage && /^(dreamscape|the room|notcrazy|not crazy|you are not crazy)$/.test(q)){
       location.href = 'notyet.html';
-      return;
-    }
-    // the bare word: eyes on this page right now, dreaming from the next load on
-    if(q === 'dreamscape'){
-      try{ localStorage.setItem('ap_gap','7'); localStorage.setItem('ap_pos','7'); }catch(e){}
-      try{ AP.eyes(); }catch(e){}
-      idxIn.value = '';
       return;
     }
     if(AP_INDEX[q]){ location.href = AP_INDEX[q]; return; }

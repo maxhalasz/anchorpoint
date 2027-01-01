@@ -6,20 +6,24 @@
 <meta name="robots" content="noindex,nofollow">
 <script src="ds-x.js"></script>
 <script>
-/* you reach this by moving through rem, not by typing its name --
-   the jumpscare resets only the first time this session actually earns
-   its way in (typing the url again once you already have ap_pass_ds,
-   or ?dev, does not count as "entering" for this) */
+/* you reach this by moving through rem, fresh each time -- a stored pass
+   doesn't let a typed/bookmarked url straight through any more (that was
+   the actual hole: the title drops the word "dreamscape" on its own as a
+   hint, and someone who goes and types the url was skipping rem entirely).
+   anyone who lands here any other way bounces to the index with the eyes
+   instead of the usual notyet dead-end, and that arms the title for next
+   load. the jumpscare only resets on a real, freshly-earned entry */
 (function(){try{
   if(/[?&]dev\b/.test(location.search)) return;
-  if(localStorage.getItem('ap_pass_ds') === '1') return;
   if(sessionStorage.getItem('ap_gate_ds') === '1'){
     sessionStorage.removeItem('ap_gate_ds');
     localStorage.setItem('ap_pass_ds','1');
     try{ AP_X.reset(); }catch(e){}
     return;
   }
-  location.replace('notyet.html');
+  localStorage.setItem('ap_gap','7'); localStorage.setItem('ap_pos','7');
+  sessionStorage.setItem('ap_eyes','1');
+  location.replace('index.html');
 }catch(e){}})();
 </script>
 <title>DreamScape</title>

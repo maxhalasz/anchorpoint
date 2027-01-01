@@ -17,6 +17,7 @@
   location.replace('notyet.html');
 }catch(e){}})();
 </script>
+<script src="ds-x.js"></script>
 <title> </title>
 <link rel="stylesheet" href="glitch-signal.css">
 <style>
@@ -119,7 +120,8 @@
     dec.disabled = true; send.disabled = true;
     if(norm(dec.value) === ANSWER){
       try{ sessionStorage.setItem('ap_gate_nc', '1'); }catch(err){}
-      go('notcrazy.html');
+      var next = function(){ go('notcrazy.html'); };
+      if(window.AP_X){ AP_X.fire().then(next, next); } else { next(); }
     }else{
       go('notyet.html');
     }
