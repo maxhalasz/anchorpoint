@@ -29,23 +29,40 @@
   p{margin:0 0 14px}
   .lo{color:#383838}
 
-  /* the resources this page asks for and does not get */
-  .brk{color:#2f2f2f;font-size:12.5px;letter-spacing:.04em;margin:9px 0}
+  /* the resources this page asks for and does not get -- grouped as one
+     terminal-log strip instead of two floating lines */
+  .log{border-left:2px solid #1c1c1c;margin:32px 0 34px;padding:2px 0 2px 18px}
+  .brk{color:#2f2f2f;font-size:12.5px;letter-spacing:.04em;margin:11px 0}
   .brk b{color:#3f3f3f;font-weight:normal}
 
-  /* a scrap that came in with the word */
-  .scrap{border:1px solid #1c1c1c;background:#080808;padding:14px 16px;margin:26px 0;
-    color:#565656;font-size:13.5px;line-height:1.75}
+  /* a scrap that came in with the word -- set off-axis, like it was
+     dropped in rather than laid out */
+  .scrap{border:1px solid #1c1c1c;background:#080808;padding:14px 16px;margin:30px 0 30px 28px;
+    max-width:508px;color:#565656;font-size:13.5px;line-height:1.75;
+    transform:rotate(-.6deg)}
   .scrap .m{display:block;color:#2c2c2c;font-size:11px;letter-spacing:.2em;margin:10px 0 0}
 
-  .box{display:inline-block;border:1px solid #242424;color:#2a2a2a;
-    font-size:13px;letter-spacing:.34em;white-space:pre;line-height:1.7;
-    padding:10px 16px;margin:26px 0 6px}
-  .blab{color:#1c1c1c;font-size:11px;letter-spacing:.4em;margin:0 0 26px}
+  /* the four bytes, deliberately harder to scan: each digit sits at its
+     own small vertical/rotation offset (still plain "0"/"1" text nodes,
+     nothing about the value changes) plus a faint static texture over
+     the whole block */
+  .box{position:relative;display:inline-block;border:1px solid #242424;color:#323232;
+    font-size:13px;letter-spacing:.34em;white-space:pre;line-height:2.1;
+    padding:14px 18px;margin:30px 0 8px}
+  .box .bit{display:inline-block}
+  .j0{transform:translateY(-3px)}
+  .j1{transform:translateY(2px) rotate(-4deg)}
+  .j2{transform:translateY(1px) rotate(3deg)}
+  .j3{transform:translateY(-2px)}
+  .j4{transform:translateY(3px) rotate(-3deg)}
+  .j5{transform:translateY(-1px) rotate(4deg)}
+  .blab{color:#1c1c1c;font-size:11px;letter-spacing:.4em;margin:0 0 26px 4px;
+    display:inline-block;transform:rotate(-1deg)}
 
+  /* three echoes of the same line, fanning out instead of stacking dead center */
   .de{color:#4d4d4d;letter-spacing:.5em;line-height:1.45;margin:0}
-  .de.b{color:#303030}
-  .de.c{color:#1e1e1e}
+  .de.b{color:#303030;transform:translateX(16px) rotate(.5deg)}
+  .de.c{color:#1e1e1e;transform:translateX(-11px) rotate(-.8deg)}
 
   .anchorbox{position:relative;display:inline-block;margin:36px 0 0}
   .anchor{display:block;width:88px;
@@ -66,8 +83,10 @@
 
   <div class="rule">&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;</div>
 
+  <div class="log">
   <p class="brk"><b>&#9746; deadend.gif</b> &mdash; this is not the part of the site that was made for you</p>
   <p class="brk"><b>&#9746; back1.gif</b> &mdash; you are past the desk</p>
+  </div>
 
   <div class="scrap">
     &ldquo;&hellip;wasn&rsquo;t one year. every autumn, a run of names on the
@@ -76,10 +95,10 @@
     <span class="m">&#9472;&#9472; retired county deputy &#9472;&#9472;</span>
   </div>
 
-  <div class="box">0 1 1 0 1 1 0 0
-0 1 1 0 0 0 0 1
-0 1 1 0 1 0 1 1
-0 1 1 0 0 1 0 1</div>
+  <div class="box"><span class="bit j0">0</span> <span class="bit j1">1</span> <span class="bit j2">1</span> <span class="bit j3">0</span> <span class="bit j4">1</span> <span class="bit j5">1</span> <span class="bit j0">0</span> <span class="bit j1">0</span>
+<span class="bit j2">0</span> <span class="bit j3">1</span> <span class="bit j4">1</span> <span class="bit j5">0</span> <span class="bit j0">0</span> <span class="bit j1">0</span> <span class="bit j2">0</span> <span class="bit j3">1</span>
+<span class="bit j4">0</span> <span class="bit j5">1</span> <span class="bit j0">1</span> <span class="bit j1">0</span> <span class="bit j2">1</span> <span class="bit j3">0</span> <span class="bit j4">1</span> <span class="bit j5">1</span>
+<span class="bit j0">0</span> <span class="bit j1">1</span> <span class="bit j2">1</span> <span class="bit j3">0</span> <span class="bit j4">0</span> <span class="bit j5">1</span> <span class="bit j0">0</span> <span class="bit j1">1</span></div>
   <p class="blab">four bytes.</p>
 
   <p class="de">&#65316;&#65317;&#65313;&#65316; &#65317;&#65326;&#65316;</p>
