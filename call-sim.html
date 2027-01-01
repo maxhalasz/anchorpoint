@@ -110,10 +110,10 @@
       e.preventDefault();
       try{
         ['ap_pos','ap_gap','ap_visits','ap_lastMessage','ap_sent','ap_flags',
-         'ap_pass_ds','ap_pass_nc','ap_seen_feed',
+         'ap_pass_ds','ap_pass_nc','ap_pass_cl','ap_cl_frag','ap_seen_feed',
          'st_visits','st_seenDark','st_seenLight',
-         'lg_seen','lg_found','lg_unlocked','lg_opened'].forEach(function(k){ localStorage.removeItem(k); });
-        ['ds_seen','ap_gate_ds','ap_gate_nc','ap_lastTyped'].forEach(function(k){ sessionStorage.removeItem(k); });
+         'lg_seen','lg_found','lg_unlocked','lg_opened','gb_last'].forEach(function(k){ localStorage.removeItem(k); });
+        ['ds_seen','ap_gate_ds','ap_gate_nc','ap_gate_cl','ap_lastTyped','ap_eyes'].forEach(function(k){ sessionStorage.removeItem(k); });
       }catch(err){}
       location.href = 'index.html';
     });
