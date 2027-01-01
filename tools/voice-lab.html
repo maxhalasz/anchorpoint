@@ -144,11 +144,12 @@
     <button class="tabBtn" data-tab="antes">Antes</button>
     <button class="tabBtn" data-tab="durante">Durante</button>
     <button class="tabBtn" data-tab="depois">Depois</button>
-    <button class="tabBtn" data-tab="sala">Sala / Export</button>
+    <button class="tabBtn" data-tab="reverb">Reverb</button>
+    <button class="tabBtn" data-tab="sala">Export</button>
   </div>
 
   <div class="tabPage" data-tab="voz">
-    <p class="sub">Os três painéis com checkbox (Disfarce, Linha de telefone, Reverb na aba Sala) ficam
+    <p class="sub">Os três painéis com checkbox (Disfarce, Linha de telefone, Reverb na aba Reverb) ficam
       ao vivo &mdash; mexer neles <b>enquanto o preview toca</b> já muda o som na hora, sem precisar
       parar e tocar de novo. As camadas de Antes/Durante/Depois não (são eventos já agendados quando o
       play começa) &mdash; pra ouvir uma mudança nelas, toca de novo.</p>
@@ -182,7 +183,7 @@
           cima &mdash; desacelera e baixa o tom JUNTOS, do jeito que uma fita ou vinil de verdade
           mudando de velocidade faz (o disfarce acima faz o oposto: muda só o tom, mantém a duração).
           Os dois se combinam se você ligar ambos. Também fica ao vivo durante o play. <b>Quanto mais
-          devagar, mais longo (e maior) fica o áudio final</b> &mdash; ver estimativa na aba Sala/Export.</p>
+          devagar, mais longo (e maior) fica o áudio final</b> &mdash; ver estimativa na aba Export.</p>
       </div>
       <div class="panel" id="panelPhone">
         <h2><label style="display:flex;align-items:center;gap:7px;cursor:pointer">
@@ -231,20 +232,15 @@
     </div>
   </div>
 
-  <div class="tabPage" data-tab="sala">
+  <div class="tabPage" data-tab="reverb">
     <div class="panel" style="max-width:1200px" id="panelReverb">
       <h2><label style="display:flex;align-items:center;gap:7px;cursor:pointer">
         <input id="reverbOn" type="checkbox"> Reverb ligado</label></h2>
-      <div class="body">
-        <div class="row"><label>tamanho da sala</label>
-          <input id="roomSize" type="range" min="0" max="1" step="0.01" value="0.2"><span class="val" id="roomSizeVal"></span></div>
-        <div class="row"><label>quantidade (wet)</label>
-          <input id="reverbWet" type="range" min="0" max="1" step="0.01" value="0.3"><span class="val" id="reverbWetVal"></span></div>
-        <p class="sub" style="margin:6px 0 0">Impulso sintético (ruído moldado por uma curva de decaimento)
-          &mdash; sala pequena e seca até uma cauda longa. Aplica em cima de tudo (voz + todas as camadas).</p>
-      </div>
+      <div class="body" id="reverbBox"></div>
     </div>
+  </div>
 
+  <div class="tabPage" data-tab="sala">
     <p class="sub" id="estimateRow" style="max-width:1200px;font-variant-numeric:tabular-nums">&nbsp;</p>
     <div class="footer">
       <label style="font-size:12.5px;color:var(--dim);display:flex;align-items:center;gap:6px">formato
@@ -264,6 +260,7 @@
 <script src="vendor/soundtouch/formant-correction.bundle.js"></script>
 <script src="vendor/lamejs/lame.min.js"></script>
 <script src="voice-mod.js"></script>
+<script src="voice-reverb.js"></script>
 <script src="voice-draft.js"></script>
 <script>
 (function(){
@@ -293,32 +290,6 @@
     }
     ctx.__pinkCache[key] = buf;
     return buf;
-  }
-  // same real per-sample cost problem pinkNoiseBuffer had: a large room (up
-  // to ctx.sampleRate*3.75 samples, stereo) is a few hundred thousand
-  // Math.random() calls, and pushLiveVoiceParams rebuilds this on every
-  // single "tamanho da sala" slider input while live -- dragging it during
-  // playback was regenerating a fresh IR dozens of times a second and was
-  // very likely a real source of the live preview sounding degraded/glitchy
-  // next to the export (which never fights a real-time deadline). Cache by
-  // roomSize rounded to a coarse step -- 21 buckets across the whole slider
-  // range, imperceptible quantization for what a reverb tail actually sounds
-  // like, and the size stops being regenerated on every pixel of drag.
-  function makeReverbIR(ctx, roomSize){
-    var key = Math.round(roomSize*20);
-    if(!ctx.__irCache) ctx.__irCache = {};
-    if(ctx.__irCache[key]) return ctx.__irCache[key];
-    var len = Math.floor(ctx.sampleRate * (0.25 + roomSize*3.5));
-    var ir = ctx.createBuffer(2, len, ctx.sampleRate);
-    for(var ch=0; ch<2; ch++){
-      var d = ir.getChannelData(ch);
-      for(var i=0;i<len;i++){
-        var decay = Math.pow(1 - i/len, 1.6 + roomSize*3.2);
-        d[i] = (Math.random()*2-1) * decay;
-      }
-    }
-    ctx.__irCache[key] = ir;
-    return ir;
   }
   // continuous layers fade in/out rather than snapping on -- "camadas dinâmicas"
   function fadedBus(ctx, dest, t, dur, fadeTime){
@@ -952,7 +923,7 @@
 
   // ---- voice / phone controls ----
   var voiceEls = {};
-  ['pitch','formant','speed','phoneLo','phoneHi','compand','compress','roomSize','reverbWet'].forEach(function(id){
+  ['pitch','formant','speed','phoneLo','phoneHi','compand','compress'].forEach(function(id){
     voiceEls[id] = document.getElementById(id);
   });
   var voiceVals = {};
@@ -979,8 +950,6 @@
     voiceVals.phoneHi.textContent = voiceEls.phoneHi.value;
     voiceVals.compand.textContent = (+voiceEls.compand.value).toFixed(2);
     voiceVals.compress.textContent = (+voiceEls.compress.value).toFixed(2);
-    voiceVals.roomSize.textContent = (+voiceEls.roomSize.value).toFixed(2);
-    voiceVals.reverbWet.textContent = (+voiceEls.reverbWet.value).toFixed(2);
   }
   Object.keys(voiceEls).forEach(function(id){
     voiceEls[id].addEventListener('input', function(){ syncVoiceVals(); pushLiveVoiceParams(); updateEstimate(); });
@@ -1001,7 +970,7 @@
       pitch:+voiceEls.pitch.value, formant:+voiceEls.formant.value, speed:+voiceEls.speed.value,
       phoneLo:+voiceEls.phoneLo.value, phoneHi:+voiceEls.phoneHi.value,
       compand:+voiceEls.compand.value, compress:+voiceEls.compress.value,
-      roomSize:+voiceEls.roomSize.value, reverbWet:+voiceEls.reverbWet.value,
+      rev: revUI.get(),
       disguiseOn: voiceChecks.disguiseOn.checked, phoneOn: voiceChecks.phoneOn.checked, reverbOn: voiceChecks.reverbOn.checked,
       beforeDur: Math.max(0, +document.getElementById('beforeDur').value || 0),
       afterDur: Math.max(0, +document.getElementById('afterDur').value || 0),
@@ -1031,8 +1000,8 @@
     if(!rawBuffer){ estimateRow.textContent = ' '; return; }
     var opts = readVoiceOpts();
     var vc = computeVoiceDur(opts, rawBuffer);
-    var totalDur = opts.beforeDur + vc.voiceDur + opts.afterDur + VoiceMod.tailFor(opts.mod);
-    var ch = rawBuffer.numberOfChannels;
+    var totalDur = opts.beforeDur + vc.voiceDur + VoiceMod.tailFor(opts.mod) + Math.max(opts.afterDur, VoiceReverb.tail(opts.rev, opts.reverbOn));
+    var ch = opts.reverbOn ? 2 : rawBuffer.numberOfChannels;
     var wavMB = (totalDur * rawBuffer.sampleRate * 2 * ch) / 1e6;
     var mp3MB = (totalDur * (128000/8)) / 1e6;
     estimateRow.textContent = 'duração final estimada: ' + fmt(totalDur) +
@@ -1048,16 +1017,16 @@
   // built to show off what combining zones/reverb/speed can do
   // =========================================================================
   var PRESETS = [
-    { name:'Limpo', voice:{pitch:0,formant:1,speed:1,phoneLo:300,phoneHi:3400,compand:0,compress:0,roomSize:0.2,reverbWet:0,disguiseOn:false,phoneOn:false,reverbOn:false,beforeDur:0,afterDur:0},
+    { name:'Limpo', rev:['sala',0], voice:{pitch:0,formant:1,speed:1,phoneLo:300,phoneHi:3400,compand:0,compress:0,disguiseOn:false,phoneOn:false,reverbOn:false,beforeDur:0,afterDur:0},
       before:{}, during:{}, after:{} },
 
-    { name:'Chamada telefônica', voice:{pitch:0,formant:1,speed:1,phoneLo:300,phoneHi:3400,compand:0.35,compress:0.5,roomSize:0.1,reverbWet:0,disguiseOn:false,phoneOn:true,reverbOn:false,beforeDur:0,afterDur:0},
+    { name:'Chamada telefônica', rev:['quarto',0], voice:{pitch:0,formant:1,speed:1,phoneLo:300,phoneHi:3400,compand:0.35,compress:0.5,disguiseOn:false,phoneOn:true,reverbOn:false,beforeDur:0,afterDur:0},
       before:{}, during:{ roomTone:{hum:0.03,hiss:0.025} }, after:{} },
 
-    { name:'Disfarce leve', voice:{pitch:-1.3,formant:1,speed:1,phoneLo:300,phoneHi:3400,compand:0,compress:0.15,roomSize:0.15,reverbWet:0.08,disguiseOn:true,phoneOn:false,reverbOn:true,beforeDur:0,afterDur:0},
+    { name:'Disfarce leve', rev:['quarto',0.12], voice:{pitch:-1.3,formant:1,speed:1,phoneLo:300,phoneHi:3400,compand:0,compress:0.15,disguiseOn:true,phoneOn:false,reverbOn:true,beforeDur:0,afterDur:0},
       before:{}, during:{ roomTone:{hum:0.02,hiss:0.02} }, after:{} },
 
-    { name:'Fita antiga desgastada', voice:{pitch:0,formant:1,speed:0.94,phoneLo:200,phoneHi:5000,compand:0.15,compress:0.3,roomSize:0.15,reverbWet:0.05,disguiseOn:false,phoneOn:true,reverbOn:true,beforeDur:2.5,afterDur:2},
+    { name:'Fita antiga desgastada', rev:['madeira',0.08], voice:{pitch:0,formant:1,speed:0.94,phoneLo:200,phoneHi:5000,compand:0.15,compress:0.3,disguiseOn:false,phoneOn:true,reverbOn:true,beforeDur:2.5,afterDur:2},
       before:{ cassette:{motor:0.08,hiss:0.06,wow:0.6,click:1} },
       during:{ cassette:{motor:0.06,hiss:0.06,wow:0.6,click:0}, surface:{density:0.3,hiss:0.015},
         sample1:{file:'metal_stress', mode:'scatter', density:2, level:0.35} },
@@ -1070,14 +1039,14 @@
     // synthesis now that they exist -- radio_tuning/radio_static_tuning/
     // walkie_interference/radio_military replace what staticN+radioTuning
     // were approximating before.
-    { name:'Rádio pirata perdido', voice:{pitch:0.2,formant:1,speed:1,phoneLo:400,phoneHi:3800,compand:0.2,compress:0.3,roomSize:0.25,reverbWet:0.1,disguiseOn:true,phoneOn:true,reverbOn:true,beforeDur:3,afterDur:2.5},
+    { name:'Rádio pirata perdido', rev:['radio',0.15], voice:{pitch:0.2,formant:1,speed:1,phoneLo:400,phoneHi:3800,compand:0.2,compress:0.3,disguiseOn:true,phoneOn:true,reverbOn:true,beforeDur:3,afterDur:2.5},
       before:{ sample1:{file:'radio_tuning', mode:'loop', level:0.45} },
       during:{ radioInterference:{level:0.06,density:0.1}, emi:{level:0.04,freq:100}, roomTone:{hum:0.02,hiss:0.015},
         sample1:{file:'radio_static_tuning', mode:'loop', level:0.3},
         sample2:{file:'walkie_interference', mode:'scatter', density:3, level:0.3} },
       after:{ sample1:{file:'radio_military', mode:'moment', offset:0.3, level:0.4} } },
 
-    { name:'Sala grande e vazia', voice:{pitch:0,formant:1,speed:1,phoneLo:80,phoneHi:7000,compand:0,compress:0.1,roomSize:0.85,reverbWet:0.4,disguiseOn:false,phoneOn:false,reverbOn:true,beforeDur:4,afterDur:4},
+    { name:'Sala grande e vazia', rev:['ginasio',0.5], voice:{pitch:0,formant:1,speed:1,phoneLo:80,phoneHi:7000,compand:0,compress:0.1,disguiseOn:false,phoneOn:false,reverbOn:true,beforeDur:4,afterDur:4},
       before:{ swell:{offset:4,length:6,level:0.25,root:70}, organic:{level:0.04,root:70} },
       during:{ roomTone:{hum:0.02,hiss:0.015}, organic:{level:0.03,root:70} },
       after:{ organic:{level:0.05,root:70}, sample1:{file:'bells_ominous', mode:'moment', offset:1, level:0.3} } },
@@ -1085,7 +1054,7 @@
     // dentist-drill scatter is a direct nod to Akira Yamaoka's Silent Hill
     // sound design (a pitched-down dentist drill on the final boss) --
     // researched before adding, see the memory notes for this session
-    { name:'Transmissão distorcida do além', voice:{pitch:-3,formant:0.4,speed:0.88,phoneLo:150,phoneHi:4500,compand:0.3,compress:0.4,roomSize:0.7,reverbWet:0.3,disguiseOn:true,phoneOn:true,reverbOn:true,beforeDur:5,afterDur:4},
+    { name:'Transmissão distorcida do além', rev:['fenda',0.35], voice:{pitch:-3,formant:0.4,speed:0.88,phoneLo:150,phoneHi:4500,compand:0.3,compress:0.4,disguiseOn:true,phoneOn:true,reverbOn:true,beforeDur:5,afterDur:4},
       before:{ riser:{offset:5,length:4,level:0.4}, emi:{level:0.2,freq:90}, organic:{level:0.05,root:55} },
       during:{ emi:{level:0.12,freq:90}, roomTone:{hum:0.03,hiss:0.02}, surface:{density:0.2,hiss:0.01},
         sample1:{file:'dentist_drill', mode:'scatter', density:2, level:0.3, pitch:-4} },
@@ -1094,7 +1063,7 @@
 
     // new preset built specifically to show off the real-sample library --
     // loop/moment/scatter all present across before/during/after
-    { name:'Fábrica industrial', voice:{pitch:0,formant:1,speed:1,phoneLo:250,phoneHi:4200,compand:0.2,compress:0.35,roomSize:0.4,reverbWet:0.15,disguiseOn:false,phoneOn:true,reverbOn:true,beforeDur:3,afterDur:3},
+    { name:'Fábrica industrial', rev:['maquinas',0.25], voice:{pitch:0,formant:1,speed:1,phoneLo:250,phoneHi:4200,compand:0.2,compress:0.35,disguiseOn:false,phoneOn:true,reverbOn:true,beforeDur:3,afterDur:3},
       before:{ sample1:{file:'factory_impacts_chains', mode:'loop', level:0.4} },
       during:{ roomTone:{hum:0.03,hiss:0.02},
         sample1:{file:'factory_impacts_chains', mode:'loop', level:0.3},
@@ -1108,7 +1077,7 @@
     voiceEls.speed.value = preset.voice.speed;
     voiceEls.phoneLo.value = preset.voice.phoneLo; voiceEls.phoneHi.value = preset.voice.phoneHi;
     voiceEls.compand.value = preset.voice.compand; voiceEls.compress.value = preset.voice.compress;
-    voiceEls.roomSize.value = preset.voice.roomSize; voiceEls.reverbWet.value = preset.voice.reverbWet;
+    var rv = VoiceReverb.fromPreset(preset.rev[0]); rv.wet = preset.rev[1]; revUI.set(rv);
     voiceChecks.disguiseOn.checked = !!preset.voice.disguiseOn;
     voiceChecks.phoneOn.checked = !!preset.voice.phoneOn;
     voiceChecks.reverbOn.checked = !!preset.voice.reverbOn;
@@ -1128,6 +1097,15 @@
   }
 
   var draft = null, lastFrac = 0;
+  var revUI = null, revTimer = null;
+  revUI = VoiceReverb.ui(document.getElementById('reverbBox'), function(what){
+    // mexer num ambiente com o reverb desligado liga o reverb
+    if(!voiceChecks.reverbOn.checked && what !== 'scope'){ voiceChecks.reverbOn.checked = true; panelFor.reverbOn.classList.remove('off'); }
+    if(what === 'scope'){ if(playing) restartSoon(); }
+    else pushLiveVoiceParams();
+    if(rawBuffer) updateEstimate();
+    if(draft) draft.note();
+  });
   var modUI = null;
   modUI = VoiceMod.ui(document.getElementById('modBox'), function(){
     if(rawBuffer){ drawPlayhead(lastFrac); updateEstimate(); }
@@ -1241,7 +1219,9 @@
 
     placeZone('before', t0, beforeDur);
     var voiceStart = t0 + beforeDur;
-    var chain = buildVoiceChain(ctx, master, opts);
+    // "só a gravação principal": a voz ganha um barramento próprio, e o reverb bebe só dele
+    var voiceBus = ctx.createGain(); voiceBus.connect(master);
+    var chain = buildVoiceChain(ctx, voiceBus, opts);
     var src = ctx.createBufferSource(); src.buffer = voiceBuf;
     if(loopVoice){ src.loop = true; src.loopStart = 0; src.loopEnd = voiceBuf.duration; }
     // constructing a FormantCorrectionNode throws unless its worklet module was
@@ -1268,23 +1248,26 @@
     src.start(voiceStart, voiceOffset);
     if(loopVoice) src.stop(voiceStart + voiceDur);   // otherwise a looped source plays forever
     placeZone('during', voiceStart, voiceDur);
-    var afterStart = voiceStart + voiceDur + VoiceMod.tailFor(opts.mod);
+    var modTail = VoiceMod.tailFor(opts.mod), revTail = VoiceReverb.tail(opts.rev, opts.reverbOn);
+    var afterStart = voiceStart + voiceDur + modTail;
     placeZone('after', afterStart, afterDur);
 
-    // reverb send (parallel wet path) + dry path, both to destination -- kept
-    // even when off (gain 0) so the on/off checkbox can toggle it live
-    master.connect(dest);
-    var reverbSend = ctx.createGain(); reverbSend.gain.value = opts.reverbOn ? opts.reverbWet : 0;
-    var conv = ctx.createConvolver(); conv.buffer = makeReverbIR(ctx, opts.roomSize);
-    master.connect(reverbSend); reverbSend.connect(conv); conv.connect(dest);
+    // caminho seco e caminho do reverb, em paralelo; ficam montados mesmo desligados pra ligar ao vivo
+    var out = (liveDisguise || opts.reverbOn) ? VoiceMod.limiter(ctx, dest) : dest;   // export sem reverb sai intocado
+    var dryG = ctx.createGain(); dryG.gain.value = opts.reverbOn ? opts.rev.dry : 1;
+    master.connect(dryG); dryG.connect(out);
+    var reverbSend = ctx.createGain(); reverbSend.gain.value = opts.reverbOn ? opts.rev.wet : 0;
+    var conv = ctx.createConvolver(); conv.normalize = false; conv.buffer = VoiceReverb.buffer(ctx, opts.rev);
+    (opts.rev.scope === 'voz' ? voiceBus : master).connect(reverbSend);
+    reverbSend.connect(conv); conv.connect(out);
 
     ctx.createOscillator = origOsc; ctx.createBufferSource = origBuf;   // tracking done, restore
 
     return {
-      voiceSrc: src, total: t0 + beforeDur + voiceDur + VoiceMod.tailFor(opts.mod) + afterDur, plan: vc.plan,
+      voiceSrc: src, total: t0 + beforeDur + voiceDur + modTail + Math.max(afterDur, revTail), plan: vc.plan,
       beforeDur: beforeDur, voiceStart: voiceStart, voiceDur: voiceDur, speed: speed, voiceOffset: voiceOffset,
-      live: { ctx:ctx, src:src, formantNode:formantNode, chain:chain, reverbSend:reverbSend, conv:conv,
-               allSources:allSources, lastRoomKey: Math.round(opts.roomSize*20) }
+      live: { ctx:ctx, src:src, formantNode:formantNode, chain:chain, reverbSend:reverbSend, conv:conv, dryG:dryG,
+               allSources:allSources }
     };
   }
 
@@ -1406,13 +1389,13 @@
   try{ var savedTab = localStorage.getItem('voicelab_tab'); if(savedTab) startTab = savedTab; }catch(e){}
   showTab(startTab);
 
-  var draftIds = ['pitch','formant','speed','phoneLo','phoneHi','compand','compress','roomSize','reverbWet',
+  var draftIds = ['pitch','formant','speed','phoneLo','phoneHi','compand','compress',
     'disguiseOn','phoneOn','reverbOn','beforeDur','afterDur','targetDur','exportFormat','mainSampleSelect'];
   draft = VoiceDraft.init({
     collect: function(){
       var c = {};
       draftIds.forEach(function(id){ var e = document.getElementById(id); c[id] = e.type === 'checkbox' ? e.checked : e.value; });
-      return { v:1, controls:c, zones:state, mod:modUI.get() };
+      return { v:1, controls:c, zones:state, mod:modUI.get(), rev:revUI.get() };
     },
     apply: function(d){
       draftIds.forEach(function(id){
@@ -1426,6 +1409,9 @@
         ZONE_ELEMENTS.forEach(function(key){ if(d.zones[z] && d.zones[z][key]) setZoneElement(z, key, d.zones[z][key]); });
       });
       modUI.set(d.mod);
+      var old = d.controls;
+      revUI.set(d.rev || (old.roomSize !== undefined
+        ? { preset:'', wet:+old.reverbWet, decay:Math.round((0.25 + old.roomSize*3.5)*10)/10, size:+old.roomSize } : null));
     },
     audio: function(){ return mainAudio; },
     loadAudio: function(a){
@@ -1519,17 +1505,11 @@
     chain.wetG.gain.setTargetAtTime(opts.phoneOn?1:0, now, 0.03);
     chain.dryG.gain.setTargetAtTime(opts.phoneOn?0:1, now, 0.03);
     if(currentLive.reverbSend){
-      currentLive.reverbSend.gain.setTargetAtTime(opts.reverbOn?opts.reverbWet:0, now, 0.05);
-      // reassigning a ConvolverNode's buffer isn't free even when the buffer
-      // itself is cached (the engine still has to re-init the convolution
-      // kernel) -- skip it entirely unless the room size actually moved into
-      // a new bucket since last time, so dragging the slider doesn't hit
-      // this on every single 'input' tick
-      var roomKey = Math.round(opts.roomSize*20);
-      if(currentLive.conv && currentLive.lastRoomKey !== roomKey){
-        currentLive.conv.buffer = makeReverbIR(ctx, opts.roomSize);
-        currentLive.lastRoomKey = roomKey;
-      }
+      currentLive.reverbSend.gain.setTargetAtTime(opts.reverbOn?opts.rev.wet:0, now, 0.05);
+      currentLive.dryG.gain.setTargetAtTime(opts.reverbOn?opts.rev.dry:1, now, 0.05);
+      // o buffer só é refeito (e trocado) quando o formato do ambiente muda
+      var irBuf = VoiceReverb.buffer(ctx, opts.rev);
+      if(currentLive.conv.buffer !== irBuf) currentLive.conv.buffer = irBuf;
     }
   }
 
@@ -1618,13 +1598,13 @@
 
     pass1.then(function(voiceBuf){
       statusEl.textContent = 'renderizando (2/2)…';
-      var estTotal = opts.beforeDur + computeVoiceDur(opts, voiceBuf).voiceDur + VoiceMod.tailFor(opts.mod) + opts.afterDur + 0.5;
+      var estTotal = opts.beforeDur + computeVoiceDur(opts, voiceBuf).voiceDur + VoiceMod.tailFor(opts.mod) + Math.max(opts.afterDur, VoiceReverb.tail(opts.rev, opts.reverbOn)) + 0.5;
       var OfflineCtx = window.OfflineAudioContext || window.webkitOfflineAudioContext;
       // match the export's channel count to the source instead of forcing
       // stereo -- a mono recording exported "in stereo" was silently
       // doubling WAV size for no audible benefit (the reverb tail is the
       // only genuinely stereo content, and it still downmixes correctly)
-      var offline = new OfflineCtx(voiceBuf.numberOfChannels, Math.ceil(voiceBuf.sampleRate * estTotal), voiceBuf.sampleRate);
+      var offline = new OfflineCtx(opts.reverbOn ? 2 : voiceBuf.numberOfChannels, Math.ceil(voiceBuf.sampleRate * estTotal), voiceBuf.sampleRate);
       buildTimeline(offline, offline.destination, opts, voiceBuf, false, 0);
       return offline.startRendering();
     }).then(function(rendered){

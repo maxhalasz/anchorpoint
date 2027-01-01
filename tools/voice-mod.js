@@ -340,7 +340,7 @@
     };
   }
 
-  var api = {plan:plan, applyRate:applyRate, buildFx:buildFx, tailFor:tailFor, ui:ui, fresh:fresh, DEFAULTS:DEFAULTS, PRESETS:PRESETS};
+  var api = {plan:plan, applyRate:applyRate, limiter:limiter, buildFx:buildFx, tailFor:tailFor, ui:ui, fresh:fresh, DEFAULTS:DEFAULTS, PRESETS:PRESETS};
   if(typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.VoiceMod = api;
 })(typeof window !== 'undefined' ? window : this);
