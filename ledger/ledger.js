@@ -104,8 +104,8 @@
     var pics = f.photos || [], photo = pics.map(function(p, i){
       return '<figure class="ph-print" style="--ar:' + p[1] + '">' + shot(p[0]) + '<span class="tape ' + (i ? 't3' : 't2') + '"></span></figure>';
     }).join('');
-    /* sem texto, as fotos são a página: uma só, empilhadas (deitadas) ou lado a lado (em pé) */
-    if (photo && !body) photo = '<div class="plates ' + (pics.length < 2 ? 'solo' : pics[0][1] > 1.2 ? 'stack' : 'side') + '">' + photo + '</div>';
+    /* as fotos são a página, com o texto embaixo: uma só, empilhadas (deitadas) ou lado a lado (em pé) */
+    if (photo) photo = '<div class="plates ' + (pics.length < 2 ? 'solo' : pics[0][1] > 1.2 ? 'stack' : 'side') + '">' + photo + '</div>';
     var slot = f.slot ? '<div class="slot"><span class="in"' + (typeof f.slot === 'string' ? ' style="background-image:url(img/' + esc(f.slot) + ')"' : '') + '></span><span class="tape t1"></span></div>' : '';
     var list = f.list ? '<div class="listhead">' + esc(f.listHead) + '</div><ul class="fac">' +
                         f.list.map(function(x){ return '<li><b>' + esc(x[0]) + '</b><span>' + esc(x[1]) + '</span></li>'; }).join('') + '</ul>' : '';
