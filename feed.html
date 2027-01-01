@@ -212,6 +212,101 @@
   });
 })();
 </script>
+
+<!-- ---- audio: the feed has a sound under it — a thin data-hum, and the
+     messages themselves arriving as soft, overlapping, slightly-wrong blips
+     and murmurs. kept in its own script so it never touches the wall logic
+     above. starts on the first gesture, same convention as the other pages. -->
+<script>
+(function(){
+  var ac = null, master = null, alive = true;
+  function startSound(){
+    if(ac) return;
+    try{
+      var Ctx = window.AudioContext || window.webkitAudioContext; ac = new Ctx();
+      master = ac.createGain(); master.gain.value = 0; master.connect(ac.destination);
+
+      // a thin, low data-hum underneath everything — not a rumble, a line carrying traffic
+      var b = ac.createBuffer(1, ac.sampleRate*4, ac.sampleRate), d = b.getChannelData(0), last = 0;
+      for(var i=0;i<d.length;i++){ var w = (Math.random()*2-1); last = (last + 0.04*w) / 1.04; d[i] = last*3.2; }
+      var rn = ac.createBufferSource(); rn.buffer = b; rn.loop = true;
+      var bp = ac.createBiquadFilter(); bp.type='bandpass'; bp.frequency.value=420; bp.Q.value=0.8;
+      var rg = ac.createGain(); rg.gain.value=0.05;
+      rn.connect(bp); bp.connect(rg); rg.connect(master); rn.start();
+
+      // a hairline of the same static the grain overlay implies, high and quiet
+      var hp = ac.createBiquadFilter(); hp.type='highpass'; hp.frequency.value=3200;
+      var hg = ac.createGain(); hg.gain.value=0.02;
+      var hn = ac.createBufferSource(); hn.buffer = b; hn.loop = true;
+      hn.connect(hp); hp.connect(hg); hg.connect(master); hn.start();
+
+      master.gain.linearRampToValueAtTime(0.62, ac.currentTime + 2.2);
+      pingLoop(); murmurLoop();
+      window.addEventListener('pagehide', function(){ try{ ac.close(); }catch(e){} });
+    }catch(e){ ac = null; }
+  }
+
+  // a soft, slightly-detuned blip — a message landing. never a clean "ding".
+  function ping(){
+    if(!ac || !alive) return;
+    var t = ac.currentTime;
+    var o = ac.createOscillator(); o.type = 'sine';
+    var f0 = 520 + Math.random()*420;
+    o.frequency.setValueAtTime(f0, t);
+    o.frequency.exponentialRampToValueAtTime(f0 * (0.9 + Math.random()*0.16), t + 0.16);
+    var g = ac.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.05 + Math.random()*0.03, t + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.2 + Math.random()*0.1);
+    var pan = ac.createStereoPanner ? ac.createStereoPanner() : null;
+    o.connect(g);
+    if(pan){ pan.pan.value = Math.random()*1.6-0.8; g.connect(pan); pan.connect(master); }
+    else g.connect(master);
+    o.start(t); o.stop(t + 0.35);
+  }
+  function pingLoop(){
+    if(!alive) return;
+    ping();
+    setTimeout(pingLoop, 1100 + Math.random()*2200);
+  }
+
+  // overlapping, wordless murmur — the crowd of messages as a voice-shaped
+  // noise sweep, several independent timers so they occasionally stack
+  function murmur(){
+    if(!ac || !alive) return;
+    var t = ac.currentTime;
+    var b = ac.createBuffer(1, ac.sampleRate*1.4, ac.sampleRate), d = b.getChannelData(0);
+    for(var i=0;i<d.length;i++) d[i] = Math.random()*2-1;
+    var src = ac.createBufferSource(); src.buffer = b;
+    var bpf = ac.createBiquadFilter(); bpf.type='bandpass'; bpf.Q.value = 3.5 + Math.random()*2;
+    var f0 = 280 + Math.random()*320, f1 = f0 * (1.3 + Math.random()*0.7);
+    var dur = 0.5 + Math.random()*0.7;
+    bpf.frequency.setValueAtTime(f0, t);
+    bpf.frequency.linearRampToValueAtTime(f1, t + dur*0.6);
+    bpf.frequency.linearRampToValueAtTime(f0*0.8, t + dur);
+    var g = ac.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.03 + Math.random()*0.03, t + dur*0.4);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    var pan = ac.createStereoPanner ? ac.createStereoPanner() : null;
+    src.connect(bpf);
+    if(pan){ pan.pan.value = Math.random()*1.8-0.9; bpf.connect(pan); pan.connect(g); }
+    else bpf.connect(g);
+    g.connect(master);
+    src.start(t); src.stop(t + dur + 0.1);
+  }
+  function murmurLoop(){
+    if(!alive) return;
+    murmur();
+    setTimeout(murmurLoop, 700 + Math.random()*1400);
+  }
+
+  window.addEventListener('pagehide', function(){ alive = false; });
+  ['mousemove','pointerdown','touchstart','keydown'].forEach(function(ev){
+    window.addEventListener(ev, startSound, { once:true, passive:true });
+  });
+})();
+</script>
 <script src="glitch-signal.js"></script>
 </body>
 </html>

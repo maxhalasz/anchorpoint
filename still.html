@@ -25,8 +25,11 @@
   .spk.on{opacity:1}
   .spk::selection{background:#b71c1c;color:#fff}
 
-  /* near the end, for anyone who drag-selects the void: a plain way on */
-  .buried{position:absolute;top:150800px;left:8px;font-size:12px;color:#060606;letter-spacing:2px;text-decoration:none}
+  /* the end, the answer: drag-select the void and the word is written there.
+     big enough to read as an answer once found, still invisible until then --
+     color kept a hair off pure black so contrast stays near zero at any size. */
+  .buried{position:absolute;top:151250px;left:50%;transform:translateX(-50%);
+    font-size:46px;color:#030303;letter-spacing:10px;text-decoration:none;white-space:nowrap}
   .buried::selection{background:#b71c1c;color:#fff}
 
   #done{position:fixed;inset:0;background:#000;color:#b4b4b4;display:none;
@@ -37,11 +40,11 @@
 
   <!-- TEXT: Max — four separate lines, spread down the drop -->
   <span class="spk" style="top:9000px;left:11%">Stuck in one body.</span>
-  <span class="spk" style="top:35000px;right:13%;text-align:right">Stuck in one mind.</span>
-  <span class="spk" style="top:67000px;left:9%">For the rest of your life.</span>
-  <span class="spk" style="top:100000px;right:10%;text-align:right">This is the rest of your life.</span>
-  <span class="spk" style="top:129000px;left:14%">No door on this side either.</span>
-  <span class="spk" style="top:147000px;left:50%;transform:translateX(-50%)">you keep doing it &mdash; the only thing here you do without choosing.</span>
+  <span class="spk" style="top:34000px;right:13%;text-align:right">Stuck in one mind.</span>
+  <span class="spk" style="top:59000px;left:9%">For the rest of your life.</span>
+  <span class="spk" style="top:84000px;right:10%;text-align:right">This is the rest of your life.</span>
+  <span class="spk" style="top:109000px;left:14%">No door on this side either.</span>
+  <span class="spk" style="top:134000px;right:12%;text-align:right">you keep doing it &mdash; the only thing here you do without choosing.</span>
 
   <span class="buried">blink</span>
 
