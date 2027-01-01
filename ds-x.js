@@ -11,12 +11,13 @@ var AP_X = (function(){
     sheet:  'img/tex/ds-x1.jpg',   // twelve pictures stacked in one file
     sound:  'aud/ds-x.wav',        // ds-x-tail.wav leaves an echo after the cut
     volume: 3.2,                   // 0..~4; a limiter on the bus keeps this from clipping outright
-    skip:   0.15,                   // seconds trimmed off the front of the sound -- the quiet lead-in, not the hit
+    skip:   0.22,                   // seconds trimmed off the front of the sound -- the quiet lead-in, not the hit
+    drive:  55,                    // 0..100ish; waveshaper grit on the whole mix, scream and drone alike
     drone:  [41.2, 58.27, 20.6],   // low dissonant cluster under the scream (hz) -- root, a tritone up, a sub octave down
     droneGain: 0.85,               // 0..1
     droneTail: 0.6,                // seconds the drone rings past the picture
     frames: 12, w: 768, h: 432,
-    ms: 420
+    ms: 300
   };
   var KEY = 'ap_x', ac = null, raw = null, buf = null, sheet = null, busy = false, mem = false;
 
@@ -51,6 +52,17 @@ var AP_X = (function(){
     return loading;
   }
 
+  var driveCache = {};
+  function driveCurve(amount){                        // standard soft-clip distortion curve, cached by amount
+    if(driveCache[amount]) return driveCache[amount];
+    var k = amount, n = 2048, curve = new Float32Array(n), deg = Math.PI / 180;
+    for(var i = 0; i < n; i++){
+      var x = i * 2 / n - 1;
+      curve[i] = (3 + k) * x * 20 * deg / (Math.PI + k * Math.abs(x));
+    }
+    return driveCache[amount] = curve;
+  }
+
   function wake(){                                   // sound has to be awake before the picture shows
     var C = window.AudioContext || window.webkitAudioContext;
     if(!C) return Promise.resolve(false);
@@ -75,14 +87,19 @@ var AP_X = (function(){
     draw(still ? 2 : 0); document.documentElement.appendChild(c);
 
     // a limiter on the bus lets the scream run hot without the destination
-    // clipping outright; the drone joins it underneath, on the same bus
+    // clipping outright; a waveshaper ahead of it grits up the whole mix
+    // (scream and drone together, so they distort against each other too)
     var bus = ac.createDynamicsCompressor(), t0a = ac.currentTime;
     bus.threshold.setValueAtTime(-28, t0a); bus.knee.setValueAtTime(6, t0a);
     bus.ratio.setValueAtTime(20, t0a); bus.attack.setValueAtTime(0.001, t0a);
     bus.release.setValueAtTime(0.25, t0a); bus.connect(ac.destination);
 
+    var shaper = ac.createWaveShaper();
+    shaper.curve = driveCurve(CFG.drive); shaper.oversample = '4x';
+    shaper.connect(bus);
+
     var src = ac.createBufferSource(), vol = ac.createGain();
-    src.buffer = buf; vol.gain.value = CFG.volume; src.connect(vol); vol.connect(bus);
+    src.buffer = buf; vol.gain.value = CFG.volume; src.connect(vol); vol.connect(shaper);
     src.start(t0a, Math.min(CFG.skip, Math.max(0, buf.duration - 0.05)));
 
     // low dissonant cluster under the scream -- a clash, not a chord, felt
@@ -93,7 +110,7 @@ var AP_X = (function(){
     dg.gain.linearRampToValueAtTime(CFG.droneGain, t0a + 0.025);
     dg.gain.setValueAtTime(CFG.droneGain, tEnd - 0.12);
     dg.gain.linearRampToValueAtTime(0, tEnd);
-    dg.connect(bus);
+    dg.connect(shaper);
     CFG.drone.forEach(function(f){
       var o = ac.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(f, t0a);
       o.connect(dg); o.start(t0a); o.stop(tEnd + 0.05);
