@@ -43,7 +43,7 @@ Full wipe from `index.html` console: `AP.reset()`.
 
 ## Map
 
-**Layer 1 (AnchorPoint):** `index.html` → `still.html` → `feed.html` → `notcrazy.html` → `ledger/`
+**Layer 1 (AnchorPoint):** `index.html` → `still.html` → `feed.html` → `clearance.html` → `notcrazy.html` → `ledger/`
 **Layer 2 (The Ledger):** loose leaves, non-linear. Enter at `ledger/` (= p.9). Sealed pages: p.131, p.256 (behind p.47), p.301 (email stage).
 
 `call-sim.html` — the simulated outgoing call, reached from the discreet number in the `index.html` footer.

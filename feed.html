@@ -177,8 +177,8 @@
       body.appendChild(sep);
     }
     seg.appendChild(body);
-    var l = document.createElement('a'); l.className = 'edge l'; l.href = 'notcrazy.html'; l.textContent = EDGE_L;
-    var rr = document.createElement('a'); rr.className = 'edge r'; rr.href = 'notcrazy.html'; rr.innerHTML = EDGE_R;
+    var l = document.createElement('a'); l.className = 'edge l'; l.href = 'clearance.html'; l.textContent = EDGE_L;
+    var rr = document.createElement('a'); rr.className = 'edge r'; rr.href = 'clearance.html'; rr.innerHTML = EDGE_R;
     seg.appendChild(l); seg.appendChild(rr);
     return seg;
   }
@@ -199,7 +199,7 @@
   document.getElementById('wrap').addEventListener('click', function(e){
     var a = e.target.closest('a'); if (!a) return;
     e.preventDefault();
-    try{ sessionStorage.setItem('ap_gate_nc','1'); }catch(e2){}
+    try{ sessionStorage.setItem('ap_gate_cl','1'); }catch(e2){}
     var c = document.getElementById('veil'); c.style.display = 'block';
     var ctx = c.getContext('2d'); c.width = window.innerWidth; c.height = window.innerHeight;
     var end = performance.now() + 900;
@@ -207,7 +207,7 @@
       var img = ctx.createImageData(c.width, c.height), p = img.data;
       for (var i = 0; i < p.length; i += 4){ var v = (Math.random()*255)|0; p[i]=p[i+1]=p[i+2]=v; p[i+3]=255; }
       ctx.putImageData(img, 0, 0);
-      if (t < end) requestAnimationFrame(draw); else location.href = 'notcrazy.html';
+      if (t < end) requestAnimationFrame(draw); else location.href = 'clearance.html';
     })(performance.now());
   });
 })();
