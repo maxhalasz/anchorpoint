@@ -25,7 +25,8 @@
   .wrap{max-width:560px;margin:0 auto;padding:60px 20px 100px}
   p{margin:0 0 18px}
 
-  .code{color:#9aa08f;letter-spacing:3px;font-size:16px;margin:0 0 24px;word-spacing:14px}
+  .code{color:#9aa08f;letter-spacing:3px;font-size:16px;margin:0 0 10px;word-spacing:14px}
+  .hint{font-size:12px;color:#6a6a6a;margin:0 0 24px}
 
   .ans{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
   .ans input{font-family:"Courier New",Courier,monospace;font-size:14px;padding:5px 7px;
@@ -33,12 +34,6 @@
   .ans button{font-family:"Courier New",Courier,monospace;font-size:13px;padding:5px 14px;
     background:#1c1c19;color:#c6ccbe;border:1px solid #3a3a34;cursor:pointer}
   .ans button:hover{background:#242420}
-
-  .resp{min-height:1.3em;font-size:12px;color:#6a6a6a}
-
-  .bad{animation:bad .35s}
-  @keyframes bad{0%,100%{transform:translate(0,0)}30%{transform:translate(-4px,0)}
-    60%{transform:translate(3px,0)}}
 
   /* the same low-weight treatment as the rest of the page's text -- a
      standard-looking utility link, not a decoy prop. it is bait because of
@@ -52,32 +47,33 @@
 </head>
 <body>
   <div class="wrap g1-scope">
-    <p>Caught something riding under the static for about five seconds
-    before it dropped again:</p>
-
-    <p class="code">dtz fwj sty ymj tsqd tsj bmt mjfwi ny</p>
+    <div id="frag"></div>
 
     <div class="ans">
       <input id="dec" type="text" autocomplete="off" spellcheck="false" placeholder="what did it say">
       <button id="send" type="button">send</button>
     </div>
-    <div class="resp" id="resp"></div>
 
     <div class="report"><a id="rep" href="notyet.html">report this</a></div>
   </div>
 
   <canvas id="veil"></canvas>
 
-<!-- the line is shifted 5 letters forward (a simple Caesar cipher); "five
-     seconds" in the sentence above is the key, in plain sight, never called
-     a key. decoded it reads "you are not the only one who heard it" -- an
-     actual barrier, not a coin flip: working it out takes real effort, so
-     guessing blind is not a viable path through. "report this" is the only
-     other way off the page, styled like any ordinary flagging link on any
-     site -- the bait is what clicking it MEANS (handing this off instead of
-     puzzling it out yourself), not how it looks. nobody who needs the
-     answer reports the thing that might give it to them; somebody just
-     passing through, doing a job, would rather flag it and move on. -->
+<!-- not a cipher this time -- a cipher is a solo skill, and that's exactly
+     what it shouldn't test for. the real phrase ("you are not the only one
+     who heard it") is split into 5 short pieces; this browser gets exactly
+     one of them (?p=1..5 picks it, a GM can hand each player a different
+     link; with no ?p it settles on one at random and keeps it, so a bare
+     shared link still mostly spreads people out). nobody alone has the
+     whole thing, on purpose -- same principle Valve's Potato Sack/Defense
+     Grid ARG used (players were handed different puzzle tools by a hash of
+     their Steam ID and had to find each other to pool them), and the one
+     Cicada 3301's later stages leaned on too (private, graduated access
+     gated behind things a solo actor can't fake). someone working this
+     alone, without real people who trust each other to compare notes with,
+     is structurally stuck at one-fifth of the answer no matter how good
+     they are at puzzles. a wrong answer -- including an incomplete one --
+     goes straight to notyet.html, same as "report this"; there is no retry. -->
 <script>
 (function(){
   var veil = document.getElementById('veil');
@@ -94,20 +90,41 @@
   }
 
   var ANSWER = 'you are not the only one who heard it';
+  var FRAGS = ['you are', 'not the', 'only one', 'who heard', 'it'];
   function norm(s){ return (s || '').toLowerCase().replace(/[^a-z ]+/g, '').replace(/\s+/g, ' ').trim(); }
 
-  var wrap = document.querySelector('.wrap'), resp = document.getElementById('resp'),
-      dec = document.getElementById('dec'), send = document.getElementById('send');
+  var fragEl = document.getElementById('frag');
+  var dev = /[?&]dev\b/.test(location.search);
+  if(dev){
+    fragEl.innerHTML = '<p>Static took the rest. This came through on this line:</p>' +
+      FRAGS.map(function(f){ return '<p class="code">' + f + '</p>'; }).join('');
+  }else{
+    var m = location.search.match(/[?&]p=([1-5])\b/);
+    var idx;
+    if(m){ idx = (+m[1]) - 1; }
+    else{
+      var saved = null;
+      try{ saved = localStorage.getItem('ap_cl_frag'); }catch(e){}
+      if(saved && /^[1-5]$/.test(saved)) idx = (+saved) - 1;
+      else{
+        idx = (Math.random()*5) | 0;
+        try{ localStorage.setItem('ap_cl_frag', String(idx + 1)); }catch(e){}
+      }
+    }
+    fragEl.innerHTML = '<p>Static took the rest. This came through on this line:</p>' +
+      '<p class="code">' + FRAGS[idx] + '</p>' +
+      '<p class="hint">Didn\u2019t expect to be the only one catching it.</p>';
+  }
+
+  var dec = document.getElementById('dec'), send = document.getElementById('send');
 
   function submit(){
+    dec.disabled = true; send.disabled = true;
     if(norm(dec.value) === ANSWER){
-      resp.textContent = '';
-      dec.disabled = true; send.disabled = true;
       try{ sessionStorage.setItem('ap_gate_nc', '1'); }catch(err){}
       go('notcrazy.html');
     }else{
-      resp.textContent = "that's not it.";
-      wrap.classList.remove('bad'); void wrap.offsetWidth; wrap.classList.add('bad');
+      go('notyet.html');
     }
   }
   send.addEventListener('click', submit);
