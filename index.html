@@ -549,7 +549,12 @@
         return;
       }
     }
-    if(AP_INDEX[q]){ location.href = AP_INDEX[q]; return; }
+    if(AP_INDEX[q]){
+      if(dreaming && (q === 'dreamscape' || q === 'the room')){
+        try{ sessionStorage.setItem('ap_gate_rem', '1'); }catch(e){}
+      }
+      location.href = AP_INDEX[q]; return;
+    }
     submitMessage('[index] ' + q);            // filed. the visitor is told nothing.
     idxR.textContent = (q === 'nyarlathotep') ? 'No.' : '';
     idxIn.value = '';

@@ -207,50 +207,24 @@
         setTimeout(stutter, 420 + Math.random()*900);
       })();
 
-      // ---- music: calm, slowed way down, soaked in reverb, a light edge of
-      // drive underneath -- this is the dominant sound now; the ring above
-      // is just a thin wrongness sitting under it, almost gone into the mix.
-      // reverb is a classic synthesis trick, not a recorded IR: feed a
-      // ConvolverNode exponentially-decaying noise and it reads as a long,
-      // smooth room tail (Moorer's approach, same one reverbGen/Tone.js use).
+      // ---- music: the real track (already slowed/reverbed/driven by hand,
+      // aud/notyet-theme.mp3) -- this is the dominant sound now; the ring
+      // above is just a thin wrongness sitting under it, almost gone in the
+      // mix. falls back to a bare soft pad if the file can't load.
       var musicMaster = ac.createGain(); musicMaster.gain.value = 0; musicMaster.connect(ac.destination);
-
-      var ir = ac.createBuffer(2, Math.floor(ac.sampleRate * 3.4), ac.sampleRate);
-      for(var ch = 0; ch < 2; ch++){
-        var ird = ir.getChannelData(ch);
-        for(var ii = 0; ii < ird.length; ii++) ird[ii] = (Math.random()*2-1) * Math.pow(1 - ii/ird.length, 2.6);
+      function synthPad(){
+        var t = ac.currentTime;
+        [110, 146.83, 174.61].forEach(function(f){
+          var o = ac.createOscillator(); o.type = 'sine'; o.frequency.value = f;
+          var g = ac.createGain(); g.gain.value = 0.12;
+          o.connect(g); g.connect(musicMaster); o.start(t);
+        });
       }
-      var conv = ac.createConvolver(); conv.buffer = ir;
-      var wet = ac.createGain(); wet.gain.value = 0.9; conv.connect(wet); wet.connect(musicMaster);
-      var dry = ac.createGain(); dry.gain.value = 0.1;
-
-      // a light, not harsh, drive -- same soft-clip shape used elsewhere in
-      // this project, just a much gentler amount (2.1 here vs 7-9 for the
-      // "harsh screech" sounds), so it reads as warmth, not distortion
-      var drive = ac.createWaveShaper(); drive.oversample = '2x';
-      var dcurve = new Float32Array(256);
-      for(var ci = 0; ci < 256; ci++){ var dx = ci/128 - 1; dcurve[ci] = Math.tanh(dx * 2.1); }
-      drive.curve = dcurve;
-      drive.connect(conv); drive.connect(dry); dry.connect(musicMaster);
-
-      // a slow, winding-down four-note phrase, each note held and released
-      // over several seconds with an irregular gap -- a music box running
-      // down, not a tune with a beat
-      var NOTES = [220.00, 174.61, 146.83, 110.00, 130.81];
-      var ni = 0;
-      (function note(){
-        if(!alive) return;
-        var t = ac.currentTime, f = NOTES[ni % NOTES.length]; ni++;
-        var n1 = ac.createOscillator(); n1.type = 'triangle'; n1.frequency.value = f;
-        var n2 = ac.createOscillator(); n2.type = 'triangle'; n2.frequency.value = f * 1.0035;
-        var ng = ac.createGain();
-        ng.gain.setValueAtTime(0, t);
-        ng.gain.linearRampToValueAtTime(0.16, t + 0.9);
-        ng.gain.linearRampToValueAtTime(0.0001, t + 3.6);
-        n1.connect(ng); n2.connect(ng); ng.connect(drive);
-        n1.start(t); n2.start(t); n1.stop(t + 4); n2.stop(t + 4);
-        setTimeout(note, 3400 + Math.random()*2200);
-      })();
+      fetch('aud/notyet-theme.mp3').then(function(r){ if(!r.ok) throw 0; return r.arrayBuffer(); })
+        .then(function(ab){ return ac.decodeAudioData(ab); })
+        .then(function(buf){
+          var s = ac.createBufferSource(); s.buffer = buf; s.loop = true; s.connect(musicMaster); s.start();
+        }).catch(synthPad);
       musicMaster.gain.linearRampToValueAtTime(0.55, ac.currentTime + 2.4);
 
       window.addEventListener('pagehide', function(){ alive = false; try{ ac.close(); }catch(e){} });

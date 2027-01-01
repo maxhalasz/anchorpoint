@@ -61,19 +61,20 @@
 
 <!-- not a cipher this time -- a cipher is a solo skill, and that's exactly
      what it shouldn't test for. the real phrase ("you are not the only one
-     who heard it") is split into 5 short pieces; this browser gets exactly
-     one of them (?p=1..5 picks it, a GM can hand each player a different
-     link; with no ?p it settles on one at random and keeps it, so a bare
-     shared link still mostly spreads people out). nobody alone has the
-     whole thing, on purpose -- same principle Valve's Potato Sack/Defense
-     Grid ARG used (players were handed different puzzle tools by a hash of
-     their Steam ID and had to find each other to pool them), and the one
-     Cicada 3301's later stages leaned on too (private, graduated access
-     gated behind things a solo actor can't fake). someone working this
-     alone, without real people who trust each other to compare notes with,
-     is structurally stuck at one-fifth of the answer no matter how good
-     they are at puzzles. a wrong answer -- including an incomplete one --
-     goes straight to notyet.html, same as "report this"; there is no retry. -->
+     who heard it") is split into 3 short pieces, one per player at the
+     table; this browser gets exactly one of them (?p=1..3 picks it, a GM
+     can hand each player a different link; with no ?p it settles on one at
+     random and keeps it, so a bare shared link still mostly spreads people
+     out). nobody alone has the whole thing, on purpose -- same principle
+     Valve's Potato Sack/Defense Grid ARG used (players were handed
+     different puzzle tools by a hash of their Steam ID and had to find
+     each other to pool them), and the one Cicada 3301's later stages
+     leaned on too (private, graduated access gated behind things a solo
+     actor can't fake). someone working this alone, without real people who
+     trust each other to compare notes with, is structurally stuck at a
+     third of the answer no matter how good they are at puzzles. a wrong
+     answer -- including an incomplete one -- goes straight to notyet.html,
+     same as "report this"; there is no retry. -->
 <script>
 (function(){
   var veil = document.getElementById('veil');
@@ -90,7 +91,7 @@
   }
 
   var ANSWER = 'you are not the only one who heard it';
-  var FRAGS = ['you are', 'not the', 'only one', 'who heard', 'it'];
+  var FRAGS = ['you are not', 'the only one', 'who heard it'];
   function norm(s){ return (s || '').toLowerCase().replace(/[^a-z ]+/g, '').replace(/\s+/g, ' ').trim(); }
 
   var fragEl = document.getElementById('frag');
@@ -99,15 +100,15 @@
     fragEl.innerHTML = '<p>Static took the rest. This came through on this line:</p>' +
       FRAGS.map(function(f){ return '<p class="code">' + f + '</p>'; }).join('');
   }else{
-    var m = location.search.match(/[?&]p=([1-5])\b/);
+    var m = location.search.match(/[?&]p=([1-3])\b/);
     var idx;
     if(m){ idx = (+m[1]) - 1; }
     else{
       var saved = null;
       try{ saved = localStorage.getItem('ap_cl_frag'); }catch(e){}
-      if(saved && /^[1-5]$/.test(saved)) idx = (+saved) - 1;
+      if(saved && /^[1-3]$/.test(saved)) idx = (+saved) - 1;
       else{
-        idx = (Math.random()*5) | 0;
+        idx = (Math.random()*3) | 0;
         try{ localStorage.setItem('ap_cl_frag', String(idx + 1)); }catch(e){}
       }
     }
