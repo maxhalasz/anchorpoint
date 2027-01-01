@@ -22,20 +22,14 @@ Panel buttons: **dream · normal · eyes · palette · reset**
 
 Cadence: 7–10 normal loads, then 2 shown as "DreamScape", repeat.
 
-### Layer 2 — any `ledger/*.html?dev`
-Panel buttons: **open network · open doctor · open wash-notes · reset**
-
-| console | effect |
-|---|---|
-| `LG.unlock('p256')` | unseal The Network |
-| `LG.unlock('p301')` | unseal The Doctor |
-| `LG.unlock('p131')` | unseal the Wash working notes |
-| `LG` reset (panel) | wipe Ledger localStorage (`lg_seen`, `lg_found`, `lg_unlocked`, `lg_opened`) and reload |
-| `LG.PAGES` | the page graph |
+### Layer 2 — `ledger/`
+No dev panel. `ledger/?revisar` marks the paragraphs that are still drafts.
+All text lives in `ledger/data.js` (`body`/`line` = final, `draft` = awaiting approval, `lote` = release batch).
+`ledger/cipher.js` is not part of the Ledger: `stillwater.html` uses it.
 
 ### localStorage keys
 
-`ap_pos` `ap_gap` `ap_lastMessage` · `st_visits` `st_seenDark` `st_seenLight` · `lg_seen` `lg_found` `lg_unlocked` `lg_opened`
+`ap_pos` `ap_gap` `ap_lastMessage` · `st_visits` `st_seenDark` `st_seenLight` · `lg3_lote` `lg3_n` `lg3_mute` (`lg_*` = old Ledger, still wiped)
 
 Full wipe from `index.html` console: `AP.reset()`.
 
@@ -44,6 +38,6 @@ Full wipe from `index.html` console: `AP.reset()`.
 ## Map
 
 **Layer 1 (AnchorPoint):** `index.html` → `still.html` → `feed.html` → `clearance.html` → `notcrazy.html` → `ledger/`
-**Layer 2 (The Ledger):** loose leaves, non-linear. Enter at `ledger/` (= p.9). Sealed pages: p.131, p.256 (behind p.47), p.301 (email stage).
+**Layer 2 (The Ledger):** one page (`ledger/#file`): photo board, reading pages, sound. The previous loose-leaf version is in git history.
 
 `call-sim.html` — the simulated outgoing call, reached from the discreet number in the `index.html` footer.
