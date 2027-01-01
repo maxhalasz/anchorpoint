@@ -289,13 +289,8 @@
   document.getElementById('siteName').textContent = dreaming ? 'DreamScape' : 'AnchorPoint';
   document.title = dreaming ? 'DreamScape' : 'AnchorPoint';
   // the extra nav item: only in a dream, only long after the first visit, and rarely even then
-  // -- this link is the only legitimate way in, so it's the only place that earns the gate
   if(dreaming && visits > 50 && Math.random() < 0.18){
-    var rn = document.getElementById('roomNav');
-    if(rn){
-      rn.hidden = false;
-      rn.addEventListener('click', function(){ try{ sessionStorage.setItem('ap_gate_rem', '1'); }catch(e){} });
-    }
+    var rn = document.getElementById('roomNav'); if(rn) rn.hidden = false;
   }
 
   // 1 in 100: the site's amber accent quietly goes green
@@ -359,10 +354,10 @@
   function fullReset(){
     try{
       ['ap_pos','ap_gap','ap_visits','ap_lastMessage','ap_sent','ap_flags',
-       'ap_pass_ds','ap_pass_nc','ap_pass_cl','ap_pass_rem','ap_cl_frag','ap_seen_feed',
+       'ap_pass_ds','ap_pass_nc','ap_pass_cl','ap_cl_frag','ap_seen_feed',
        'st_visits','st_seenDark','st_seenLight',
        'lg_seen','lg_found','lg_unlocked','lg_opened'].forEach(function(k){ localStorage.removeItem(k); });
-      ['ds_seen','ap_gate_ds','ap_gate_nc','ap_gate_cl','ap_gate_rem','ap_lastTyped'].forEach(function(k){ sessionStorage.removeItem(k); });
+      ['ds_seen','ap_gate_ds','ap_gate_nc','ap_gate_cl','ap_lastTyped'].forEach(function(k){ sessionStorage.removeItem(k); });
     }catch(e){}
     try{ AP_X.reset(); }catch(e){}
     location.reload();
@@ -536,19 +531,28 @@
     'you sent this one': 'yousentthisone.html',
     'yousentthisone': 'yousentthisone.html'
   };
-  // the way under is never typed into existence, dreaming or not -- the
-  // only door is the rare nav link above; typing the word just files it
+  // the room is only findable while the front page is already dreaming
+  if(dreaming){ AP_INDEX['the room'] = 'rem.html'; }
 
   var idxIn = document.getElementById('idxIn'),
       idxGo = document.getElementById('idxGo'),
       idxR  = document.getElementById('idxR');
   function idxSubmit(){
     var rawInput = idxIn.value;
+    // someone who has worked out that pages are "<word>.html" and is typing one in --
+    // this form never works, dreaming or not, so it can't be used to skip past rem
+    var typedPage = /\.html?\s*$/i.test(rawInput);
     var q = normalize(rawInput.replace(/\.html?\s*$/i, ''));
     if(!q) return;
-    // these are never typed into existence, with or without ".html", dreaming or not
-    if(/^(dreamscape|the room|notcrazy|not crazy|you are not crazy)$/.test(q)){
+    if(typedPage && /^(dreamscape|the room|notcrazy|not crazy|you are not crazy)$/.test(q)){
       location.href = 'notyet.html';
+      return;
+    }
+    // the bare word: eyes on this page right now, dreaming from the next load on
+    if(q === 'dreamscape'){
+      try{ localStorage.setItem('ap_gap','7'); localStorage.setItem('ap_pos','7'); }catch(e){}
+      try{ AP.eyes(); }catch(e){}
+      idxIn.value = '';
       return;
     }
     if(AP_INDEX[q]){ location.href = AP_INDEX[q]; return; }
