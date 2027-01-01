@@ -10,7 +10,10 @@ var AP_X = (function(){
   var CFG = {
     sheet:  'img/tex/ds-x1.jpg',   // twelve pictures stacked in one file
     sound:  'aud/ds-x.wav',        // ds-x-tail.wav leaves an echo after the cut
-    volume: 1.0,                   // 0..1
+    volume: 1.8,                   // 0..~2; a limiter on the bus keeps this from clipping outright
+    drone:  [41.2, 58.27, 20.6],   // low dissonant cluster under the scream (hz) -- root, a tritone up, a sub octave down
+    droneGain: 0.85,               // 0..1
+    droneTail: 0.6,                // seconds the drone rings past the picture
     frames: 12, w: 768, h: 432,
     ms: 500
   };
@@ -70,8 +73,29 @@ var AP_X = (function(){
     }
     draw(still ? 2 : 0); document.documentElement.appendChild(c);
 
+    // a limiter on the bus lets the scream run hot without the destination
+    // clipping outright; the drone joins it underneath, on the same bus
+    var bus = ac.createDynamicsCompressor(), t0a = ac.currentTime;
+    bus.threshold.setValueAtTime(-18, t0a); bus.knee.setValueAtTime(8, t0a);
+    bus.ratio.setValueAtTime(14, t0a); bus.attack.setValueAtTime(0.002, t0a);
+    bus.release.setValueAtTime(0.3, t0a); bus.connect(ac.destination);
+
     var src = ac.createBufferSource(), vol = ac.createGain();
-    src.buffer = buf; vol.gain.value = CFG.volume; src.connect(vol); vol.connect(ac.destination); src.start();
+    src.buffer = buf; vol.gain.value = CFG.volume; src.connect(vol); vol.connect(bus); src.start();
+
+    // low dissonant cluster under the scream -- a clash, not a chord, felt
+    // more than heard, timed to the picture plus a short ring-out
+    var tEnd = t0a + CFG.ms / 1000 + CFG.droneTail;
+    var dg = ac.createGain();
+    dg.gain.setValueAtTime(0, t0a);
+    dg.gain.linearRampToValueAtTime(CFG.droneGain, t0a + 0.025);
+    dg.gain.setValueAtTime(CFG.droneGain, tEnd - 0.12);
+    dg.gain.linearRampToValueAtTime(0, tEnd);
+    dg.connect(bus);
+    CFG.drone.forEach(function(f){
+      var o = ac.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(f, t0a);
+      o.connect(dg); o.start(t0a); o.stop(tEnd + 0.05);
+    });
 
     return new Promise(function(done){
       var t0 = performance.now(), over = false;
