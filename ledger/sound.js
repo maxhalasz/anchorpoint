@@ -4,12 +4,13 @@
   'use strict';
   var AC = window.AudioContext || window.webkitAudioContext;
   var KEY = 'lg3_mute';
+  var FUNDO = .2;   /* volume do fundo (zumbido de cada tela e ruídos soltos); o que a mão toca fica em 1 */
 
   function rand(a, b){ return a + Math.random() * (b - a); }
 
   /* ---------- os sons (recebem o contexto, pra poderem ser medidos fora da página) ---------- */
-  function engine(ac, out, smp){
-    var cache = {}, E = {};
+  function engine(ac, out, smp, front){
+    var cache = {}, E = {}, hand = front || out;   /* o roçar do cursor é da mão, não do fundo */
     function noiseBuf(brown){
       var k = brown ? 'b' : 'w';
       if (cache[k]) return cache[k];
@@ -160,7 +161,7 @@
       function loop(brown){ var s = noise(t, 0, brown); src.push(s); return s; }
       function o(type, f){ var x = osc(type, f, t); src.push(x); return x; }
       function lfo(param, rate, depth){ var d = gain(depth); o('sine', rate).connect(d); d.connect(param); }
-      chain(loop(false), filt('bandpass', kind === 'page' ? 1900 : 2700, .9), fric, bus);
+      chain(loop(false), filt('bandpass', kind === 'page' ? 1900 : 2700, .9), fric, hand);
       function rub(speed, on){
         var n = ac.currentTime;
         fric.gain.cancelScheduledValues(n);
@@ -205,7 +206,7 @@
         var n = ac.currentTime;
         bus.gain.cancelScheduledValues(n); bus.gain.setValueAtTime(bus.gain.value, n); bus.gain.linearRampToValueAtTime(.0001, n + .6);
         src.forEach(function(s){ try { s.stop(n + .65); } catch (e) {} });
-        setTimeout(function(){ bus.disconnect(); }, 900);
+        setTimeout(function(){ bus.disconnect(); fric.disconnect(); }, 900);
       };
       return api;
     };
@@ -219,7 +220,7 @@
     still: {first: [3, 7], gap: [8, 18], list: [['breath', 3], ['groan', 1], ['drip', 1]]},
     rare:  {first: [1.2, 2.5], gap: [1.2, 4.5], list: [['burst', 2], ['knock', .6], ['breath', 1]]}
   };
-  var ac = null, meter = null, E = null, bed = null, bedName = '', want = '', timer = 0, smp = {}, muted = false;
+  var ac = null, meter = null, E = null, B = null, bed = null, bedName = '', want = '', timer = 0, smp = {}, muted = false;
   try { muted = localStorage.getItem(KEY) === '1'; } catch (e) {}
 
   function load(){
@@ -238,7 +239,10 @@
       master.gain.value = .95; comp.threshold.value = -14; comp.ratio.value = 6;
       meter = ac.createAnalyser(); meter.fftSize = 2048;
       master.connect(comp); comp.connect(meter); meter.connect(ac.destination);
-      E = engine(ac, master, smp); load();
+      var low = ac.createGain(); low.gain.value = FUNDO; low.connect(master);
+      E = engine(ac, master, smp);              /* o que responde à mão */
+      B = engine(ac, low, smp, master);         /* o fundo */
+      load();
     }
     if (ac.state === 'suspended' && !document.hidden) ac.resume();
     if (want && bedName !== want) start(want);
@@ -249,7 +253,7 @@
     k = Math.random() * total;
     for (i = 0; i < list.length - 1; i++) { k -= list[i][1]; if (k <= 0) break; }
     var n = list[i][0], p = rand(-.9, .9), v = rand(.4, .8), t = ac.currentTime + .02;
-    if (n === 'burst') E.burst(t, v * .6); else E[n](t, v, p);
+    if (n === 'burst') B.burst(t, v * .6); else B[n](t, v, p);
   }
   function schedule(name, first){
     var c = EVENTS[name], r = first ? c.first : c.gap;
@@ -262,7 +266,7 @@
   function start(name){
     if (bed) bed.stop();
     clearTimeout(timer);
-    bed = E.bed(name); bedName = name;
+    bed = B.bed(name); bedName = name;
     schedule(name, true);
   }
   function view(name){
