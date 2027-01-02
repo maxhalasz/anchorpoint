@@ -14,7 +14,6 @@
     background-image:radial-gradient(120% 80% at 50% 0%,#2c2820 0%,#171410 72%)}
   .frame{max-width:880px;margin:0 auto;padding:34px 14px 70px}
 
-  /* ---- the sheet ---- */
   .sheet{position:relative;background:#efe6cd;padding:20px 30px 34px;
     transform:rotate(-.5deg);
     box-shadow:0 2px 4px rgba(0,0,0,.5),0 18px 50px rgba(0,0,0,.55),0 40px 90px rgba(0,0,0,.4);
@@ -29,12 +28,8 @@
       linear-gradient(1deg,transparent 45.4%,rgba(70,52,30,.10) 46%,rgba(255,255,255,.3) 46.5%,transparent 47.2%),
       radial-gradient(140% 120% at 50% 50%,transparent 62%,rgba(90,66,34,.16) 100%),
       repeating-linear-gradient(0deg,rgba(70,55,30,.028) 0 1px,transparent 1px 3px);
-    /* the blur is the fix for text reading as a crisp overlay instead of part of the
-       scan: it softens paper, photo, grain AND type together, as one composited scan
-       would, instead of leaving vector-sharp letterforms floating over a textured plate */
     filter:sepia(.16) contrast(1.1) blur(.32px)}
   .sheet::before{content:"";position:absolute;inset:0;pointer-events:none;
-    /* crop / registration marks at the corners */
     background:
       linear-gradient(#241c10,#241c10) 10px 0/1px 12px no-repeat,
       linear-gradient(#241c10,#241c10) 0 10px/12px 1px no-repeat,
@@ -51,12 +46,10 @@
       radial-gradient(34px 30px at 87% 91%,transparent 55%,rgba(60,40,20,.15) 60%,transparent 66%);
     mix-blend-mode:multiply}
 
-  /* ---- running head ---- */
   .folio{display:flex;justify-content:space-between;align-items:center;
     font-family:"IM Fell English SC",Georgia,serif;font-size:9.5px;letter-spacing:.22em;
     color:#5a4a2c;border-bottom:1px solid #241c10;padding-bottom:3px;margin-bottom:8px}
 
-  /* ---- masthead ---- */
   .flag{position:relative;text-align:center;border-bottom:3px double #241c10;padding-bottom:6px}
   .flag h1{font-family:"IM Fell English SC","IM Fell English",Georgia,serif;
     font-weight:400;font-size:min(7.4vw,44px);letter-spacing:.03em;margin:0;color:#1c150c;
@@ -71,7 +64,6 @@
     font-family:"IM Fell English SC",Georgia,serif;font-size:10px;letter-spacing:.12em;
     color:#4a3b22;border-bottom:1px solid #241c10;padding:4px 0 6px;margin-bottom:14px}
 
-  /* ---- headline block ---- */
   .kicker{font-family:"IM Fell English SC",Georgia,serif;font-size:11.5px;letter-spacing:.36em;
     color:#5c4a2c;text-align:center;margin:8px 0 4px}
   h2.hed{font-family:"IM Fell English","IM Fell English SC",Georgia,serif;font-weight:400;
@@ -84,7 +76,6 @@
     text-align:center;color:#4a3b22;border-top:1px solid #b7a97f;border-bottom:1px solid #b7a97f;
     padding:5px 0;margin:0 0 16px}
 
-  /* ---- columns ---- */
   .cols{column-count:3;column-gap:20px;column-rule:1px solid #b7a97f;
     text-align:justify;hyphens:auto;font-size:13.5px;line-height:1.52}
   .cols p{margin:0 0 9px}
@@ -107,7 +98,6 @@
     background-position:0 0,1.3px 1.4px;
     mix-blend-mode:multiply;opacity:.55}
 
-  /* an empty picture frame — for a leaf that never got a photograph */
   .photobox{break-inside:avoid;margin:0 0 12px;border:1px solid #6f6244;
     box-shadow:0 1px 0 rgba(255,255,255,.25)}
   .ph-frame{height:172px;display:flex;align-items:center;justify-content:center;padding:14px;
@@ -128,7 +118,6 @@
   .jump{font-family:"IM Fell English SC",Georgia,serif;font-size:11px;letter-spacing:.16em;
     color:#4a3b22;margin-top:4px}
 
-  /* a page picking up mid-way through the section before it */
   .contd{font-size:12.5px;line-height:1.55;color:#2c2213;margin:0 0 8px}
   .contd .tag{display:block;text-align:center;font-family:"IM Fell English SC",Georgia,serif;
     font-size:9.5px;letter-spacing:.14em;color:#5a4a2c;margin-top:2px}
@@ -138,23 +127,15 @@
     font-family:"IM Fell English SC",Georgia,serif;font-size:8.6px;letter-spacing:.1em;
     color:#5a4a2c;text-align:center;line-height:1.6}
 
-  /* ---- his marks ---- */
-  /* inline-block + nowrap: a plain inline .circ that wraps across two lines breaks
-     the absolutely-positioned ::after (the ring gets fragmented/misplaced). these
-     are all short phrases, so forcing one box + one line is the correct fix. */
   .circ{position:relative;display:inline-block;white-space:nowrap}
   .circ::after{content:"";position:absolute;inset:-5px -8px;border:2px solid #9e2b16;
     border-radius:58% 42% 55% 45%/48% 56% 44% 52%;transform:rotate(-2.2deg);
     mix-blend-mode:multiply;opacity:.72;pointer-events:none}
 
-  /* ---- scan pass: a real scan/photocopy has grain, dust and banding — none of
-     that reads from clean CSS gradients alone, so a processed texture plate carries it */
   .scan{position:absolute;inset:0;pointer-events:none;
     background:url("img/tex/scan-noise.png") center/cover;
     mix-blend-mode:multiply;opacity:.6}
 
-  /* pinned to the sheet itself, not to page content, so they hold their corner
-     no matter how tall whichever page underneath them turns out to be */
   .wash{position:absolute;left:12px;bottom:46px;width:104px;color:#33405c;transform:rotate(4deg);
     line-height:1;pointer-events:none;z-index:4}
   .wash .glyph{width:14px;height:19px}
@@ -223,7 +204,7 @@
           <div class="dots"></div>
           <figcaption>LAKE STREET, looking north from the Marne Hotel, undated, from the
           Clarion files. Fourteen of the seventeen storefronts in this view stood vacant
-          by 1980. Clarion file photo. <!-- TEXT: Max --></figcaption>
+          by 1980. Clarion file photo.  </figcaption>
         </figure>
 
         <p class="lead"><span class="dl">STILLWATER</span> &mdash; The 1980 federal census put
@@ -234,7 +215,7 @@
         then another bad season worse than the first. By the time the census takers came
         through, the fall was the steepest recorded for any incorporated place in the state, and
         nobody in Stillwater agrees on when, exactly, it stopped being ordinary decline.
-        <!-- TEXT: Max --></p>
+         </p>
 
         <p>There is no agreed account of what happened. The Halvorsen mine closed in 1971, and
         that loss was real and well recorded, with severance notices, a supper at the Marne
@@ -243,7 +224,7 @@
         that kind. People did not pack and say goodbye. By the reckoning of those who stayed,
         the town simply woke a little smaller every so often, in runs that came and went through
         the back half of the decade, and mostly went unremarked until there was almost no one
-        left to do the remarking. <!-- TEXT: Max --></p>
+        left to do the remarking.  </p>
 
         <p>&ldquo;It wasn&rsquo;t one year,&rdquo; said Harold Mesick, 71, the resident
         sheriff&rsquo;s deputy for Stillwater until 1979. &ldquo;People want it to be one year,
@@ -259,7 +240,7 @@
         arithmetic official. Mesick was one of two deputies posted to Stillwater in those years;
         his partner, Danny Olafson, is counted among the missing in the township&rsquo;s own
         uncertain tally. The county sheriff rotated five more men through on temporary
-        assignment between 1977 and 1980. Two never rotated back out. <!-- TEXT: Max --></p>
+        assignment between 1977 and 1980. Two never rotated back out.  </p>
 
         <p>What some who stayed will describe, carefully and usually only the once, is a sound
         that came before a person was gone, not quite a voice, said Arvo Lahti, 74, who has
@@ -274,14 +255,14 @@
         interviewed, &ldquo;diminished affective response&rdquo; was the phrase used, and
         recommended no further action. None of the residents interviewed for that 1978 survey,
         nor any interviewed for this one fifteen years later, described noticing any change in
-        themselves at all. <!-- TEXT: Max --></p>
+        themselves at all.  </p>
 
         <p>Harmon County&rsquo;s own records for the period are incomplete. County Clerk Carl
         Wisz said the 1978 property-tax rolls carry <span class="circ">nineteen parcels</span>
         paid current by owners the office has never matched to a resident, living or dead.
         &ldquo;The money comes in. It still does, some years. We send the notices to the
         addresses and once in a while somebody pays them. I have a drawer of receipts signed in
-        hands I cannot read.&rdquo; <!-- TEXT: Max --></p>
+        hands I cannot read.&rdquo;  </p>
 
         <div class="notice">
           <span class="t">THE CASE OF FABIAN GARDNER</span>
@@ -289,13 +270,13 @@
           off Beaufort Point in June 1978. No one has ever identified him, and no family ever
           came forward. County records list him only by the name he gave himself. Residents who
           were there still bring up the color of his eyes, unprompted, fifteen years on.
-          <i>Full account overleaf.</i> <!-- TEXT: Max -->
+          <i>Full account overleaf.</i>
         </div>
 
         <p class="jump">See STILLWATER, Page 6A</p>
 
-      </div><!-- /cols -->
-    </div><!-- /pageMain -->
+      </div>
+    </div>
 
     <div class="pg" id="page6A" hidden>
       <div class="folio">
@@ -318,7 +299,7 @@
         years on the vestry shelf. &ldquo;Two hundred and forty communicants in 1976,&rdquo; he
         said, turning to the page. &ldquo;Two hundred and forty in 1979. Not one name
         <span class="circ">crossed out</span>. There was no one to cross them out, and no one to
-        say they should be.&rdquo; <!-- TEXT: Max --></p>
+        say they should be.&rdquo;  </p>
 
         <p>The Clarion&rsquo;s own file has a hole in it. Frank Deller, 79, who edited and
         largely set this paper from 1954 to 1983, went back some years ago to bind the run for
@@ -326,7 +307,7 @@
         morgue has long stretches with nothing in it but the front-page flags,&rdquo; he said.
         &ldquo;The better part of two years of issues, on and off. I set most of those pages
         with my own hands and I could not tell you now what was on them. The type went back in
-        the case and that was that.&rdquo; <!-- TEXT: Max --></p>
+        the case and that was that.&rdquo;  </p>
 
         <p>What residents describe, when they will describe it, is less grief than a gap. Verna
         Kohl, 68, who has run the laundromat on Lake Street since 1961 and is one of the last
@@ -334,14 +315,14 @@
         us. I cannot give you the faces. I have sat with the old class pictures and tried. You
         count the <span class="circ">shadows</span> on the ground in those photographs and there
         are more of us standing there than there are faces to go around.&rdquo;
-        <!-- TEXT: Max --></p>
+         </p>
 
         <p>The 1980 census breaks out age along with number. Of the 143 counted, 121 were past
         fifty. The county&rsquo;s separate school census shows Stillwater&rsquo;s one-room
         schoolhouse closed for want of pupils in the spring of 1979, not from families moving
         away, which the district would have a record of, but from a roll that had emptied grade
         by grade, youngest first, over three years, until there was no one left to hold a class
-        for. <!-- TEXT: Max --></p>
+        for.  </p>
 
         <div class="notice">
           <span class="t">NOTICE OF FORFEITURE</span>
@@ -358,12 +339,12 @@
         &ldquo;I have got exactly one case in my years on that desk where the lake gave anybody
         back, and I still do not have an explanation for that boy. Six hundred and some people
         do not walk into a lake and leave the cars in the drive. If they did, where is the other
-        six hundred and fifty of them?&rdquo; <!-- TEXT: Max --></p>
+        six hundred and fifty of them?&rdquo;  </p>
 
         <p>The state demographer&rsquo;s office, asked about the Stillwater figure, described it
         in a 1982 memo as &ldquo;an apparent reporting error under review.&rdquo; The review was
         never published. Two calls to the office for this article were not returned.
-        <!-- TEXT: Max --></p>
+         </p>
 
         <p>Not everyone who has looked into Stillwater accepts the town&rsquo;s own account of
         itself. A 1979 state review, which Clarion reporters have never been permitted to read
@@ -376,18 +357,18 @@
         an explanation everyone else would find reasonable. This paper takes no position beyond
         the following: something in Stillwater&rsquo;s own habit of not looking closely, not at
         the reports, not at the records, not at each other, made it very easy, across the better
-        part of three years, for no one to ask which explanation was true. <!-- TEXT: Max --></p>
+        part of three years, for no one to ask which explanation was true.  </p>
 
         <p>Stillwater still has a township board, which meets the second Tuesday of the month at
         the Osgood building, quorum permitting, and a post office open four hours a day. The
         Bijou has been dark since 1977. The three storefronts still tenanted on the north side
         of Lake Street are the laundromat, the post office, and Pyle&rsquo;s.
-        <!-- TEXT: Max --></p>
+         </p>
 
         <p class="end">&ldquo;You keep waiting for somebody to come and ask about it
         properly,&rdquo; Verna Kohl said. &ldquo;Nobody ever has. After a while you understand
         nobody is going to. And then some days you cannot remember what it was you meant to tell
-        them.&rdquo; <!-- TEXT: Max --></p>
+        them.&rdquo;  </p>
 
         <div class="notice">
           <span class="t">INFORMATION WANTED</span>
@@ -416,8 +397,8 @@
           Delivered in the county, $6 the year.<br>Payable in advance &middot; MELrose 4&#8209;2100
         </div>
 
-      </div><!-- /cols -->
-    </div><!-- /page6A -->
+      </div>
+    </div>
 
     <div class="pg" id="pageFabian" hidden>
       <div class="folio">
@@ -445,13 +426,13 @@
         Instenes, who had gone down to check his nets and found a boy face down in eight inches
         of water instead, still breathing. Instenes carried him up to the Pyle place, the
         nearest house with a working phone, and rode with him the forty minutes to the county
-        hospital in Two Harbors. <!-- TEXT: Max --></p>
+        hospital in Two Harbors.  </p>
 
         <p>He gave his name, once he was able to speak, as Fabian Gardner. He did not know a
         birthdate. He did not know the name of any parent, guardian, or relation, and none ever
         came forward, though the county ran notices in four regional papers for the better part
         of a year. He was examined and judged to be eight or nine years old, undernourished but
-        not gravely so, with no injury consistent with a drowning. <!-- TEXT: Max --></p>
+        not gravely so, with no injury consistent with a drowning.  </p>
 
         <p>Two women sat with him in shifts during his ten days at the hospital: Alma Rooke, a
         ward aide, and Dorothy Pyle, of the hardware family, who had known him only the length
@@ -459,31 +440,31 @@
         apart. His eyes, a pale and startling yellow neither woman could put a better name to,
         seemed to follow something moving in the room. There was nothing in the room. Rooke&rsquo;s
         notes, kept in the county file, record that he grew agitated only once, when a window
-        blind was drawn, and would not say why. <!-- TEXT: Max --></p>
+        blind was drawn, and would not say why.  </p>
 
         <p>Unable to place him with any family in Harmon County or the counties around it, the
         state remanded him, that August, to the custody of Harmon County Child Support
         Enforcement, pending an identity the office was never able to establish, the office
         being, by any ordinary reading of its charter, the wrong one for the job, a fact noted
         without further comment in the county board&rsquo;s own minutes for that month.
-        <!-- TEXT: Max --></p>
+         </p>
 
         <p class="end">What became of him afterward is not in the Clarion&rsquo;s file. A
         caseworker who asked not to be named said only that his record was sealed by the county
         in 1985, three years before he would have aged out of its care, and that she did not
         know why, or where he went. The color of his eyes is the part of the story Stillwater has
         never let go of. Ask almost anyone left in town and, sooner or later, without being asked
-        twice, they will bring it up themselves. <!-- TEXT: Max --></p>
+        twice, they will bring it up themselves.  </p>
 
         <div class="photobox">
           <div class="ph-frame">
             <div class="ph-empty">No photograph of Fabian Gardner exists in the Clarion&rsquo;s files.</div>
           </div>
           <figcaption>The county&rsquo;s own intake photo, taken August 1978, was destroyed with
-          the rest of his sealed record in 1985. <!-- TEXT: Max --></figcaption>
+          the rest of his sealed record in 1985.  </figcaption>
         </div>
       </div>
-    </div><!-- /pageFabian -->
+    </div>
 
     <div class="colophon">
       Published Wednesdays at the Clarion Building, Pym &middot; Founded 1891 by A. R. Pym
@@ -507,16 +488,12 @@
 
 <canvas id="static"></canvas>
 
-<!-- a transcription. the marks are his. the pencil in the margin is not printed and not english.
-     the notice seeking word of no. 4 beaufort goes where word is left. -->
-<script src="ledger/cipher.js"></script>
 <script>
-  if(window.CIPHER){
+  {
     var w = document.getElementById('wash');
-    w.insertAdjacentHTML('afterbegin', CIPHER.washWord('mislaid'));   // his word for it. TEXT: Max
+    w.insertAdjacentHTML('afterbegin', "<svg class=\"glyph\" viewBox=\"0 0 14 30\" width=\"12\" height=\"24\"><circle cx=\"7\" cy=\"15\" r=\"4.4\" stroke=\"currentColor\" stroke-width=\"2\" fill=\"none\"/></svg><svg class=\"glyph\" viewBox=\"0 0 22 30\" width=\"18\" height=\"24\"><g stroke=\"currentColor\" stroke-width=\"2.1\" stroke-linecap=\"round\" fill=\"none\"><line x1=\"11\" y1=\"4\" x2=\"11\" y2=\"26\"/><line x1=\"11\" y1=\"10\" x2=\"5\" y2=\"10\"/><line x1=\"11\" y1=\"20\" x2=\"5\" y2=\"20\"/></g><circle cx=\"11\" cy=\"26\" r=\"2.7\" fill=\"currentColor\"/></svg><svg class=\"glyph\" viewBox=\"0 0 22 30\" width=\"18\" height=\"24\"><g stroke=\"currentColor\" stroke-width=\"2.1\" stroke-linecap=\"round\" fill=\"none\"><line x1=\"11\" y1=\"4\" x2=\"11\" y2=\"26\"/><line x1=\"11\" y1=\"20\" x2=\"5\" y2=\"20\"/></g><circle cx=\"11\" cy=\"26\" r=\"2.7\" fill=\"currentColor\"/></svg><svg class=\"glyph\" viewBox=\"0 0 22 30\" width=\"18\" height=\"24\"><g stroke=\"currentColor\" stroke-width=\"2.1\" stroke-linecap=\"round\" fill=\"none\"><line x1=\"11\" y1=\"4\" x2=\"11\" y2=\"26\"/><line x1=\"11\" y1=\"10\" x2=\"17\" y2=\"10\"/><line x1=\"11\" y1=\"15\" x2=\"5\" y2=\"15\"/><line x1=\"11\" y1=\"24\" x2=\"5\" y2=\"24\"/></g><circle cx=\"11\" cy=\"4\" r=\"2.7\" fill=\"currentColor\"/></svg><svg class=\"glyph\" viewBox=\"0 0 22 30\" width=\"18\" height=\"24\"><g stroke=\"currentColor\" stroke-width=\"2.1\" stroke-linecap=\"round\" fill=\"none\"><line x1=\"11\" y1=\"4\" x2=\"11\" y2=\"26\"/><line x1=\"11\" y1=\"6\"  x2=\"17\" y2=\"6\"/><line x1=\"11\" y1=\"15\" x2=\"17\" y2=\"15\"/><line x1=\"11\" y1=\"20\" x2=\"5\" y2=\"20\"/></g><circle cx=\"11\" cy=\"26\" r=\"2.7\" fill=\"currentColor\"/></svg><svg class=\"glyph\" viewBox=\"0 0 22 30\" width=\"18\" height=\"24\"><g stroke=\"currentColor\" stroke-width=\"2.1\" stroke-linecap=\"round\" fill=\"none\"><line x1=\"11\" y1=\"4\" x2=\"11\" y2=\"26\"/></g><circle cx=\"11\" cy=\"26\" r=\"2.7\" fill=\"currentColor\"/></svg><svg class=\"glyph\" viewBox=\"0 0 22 30\" width=\"18\" height=\"24\"><g stroke=\"currentColor\" stroke-width=\"2.1\" stroke-linecap=\"round\" fill=\"none\"><line x1=\"11\" y1=\"4\" x2=\"11\" y2=\"26\"/><line x1=\"11\" y1=\"20\" x2=\"5\" y2=\"20\"/></g><circle cx=\"11\" cy=\"26\" r=\"2.7\" fill=\"currentColor\"/></svg><svg class=\"glyph\" viewBox=\"0 0 22 30\" width=\"18\" height=\"24\"><g stroke=\"currentColor\" stroke-width=\"2.1\" stroke-linecap=\"round\" fill=\"none\"><line x1=\"11\" y1=\"4\" x2=\"11\" y2=\"26\"/><line x1=\"11\" y1=\"6\"  x2=\"17\" y2=\"6\"/><line x1=\"11\" y1=\"15\" x2=\"17\" y2=\"15\"/></g><circle cx=\"11\" cy=\"26\" r=\"2.7\" fill=\"currentColor\"/></svg>");
   }
 
-  // the corner turn -> 1 -> 3A -> 6A -> back to 1
   (function(){
     var order  = ['pageMain', 'pageFabian', 'page6A'],
         labels = ['1', '3A', '6A'],
@@ -532,7 +509,6 @@
     });
   })();
 
-  // the "information wanted" notice -> the wall of what people can still say
   document.getElementById('toFeed').addEventListener('click', function(e){
     e.preventDefault();
     var c = document.getElementById('static'); c.style.display = 'block';

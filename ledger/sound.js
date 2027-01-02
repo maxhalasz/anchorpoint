@@ -1,16 +1,13 @@
-/* Som do Ledger. Quase tudo é sintetizado na hora; três amostras vêm de ../aud/.
-   Só começa depois de um toque (regra do navegador). ledger.js chama view() e appear(). */
 (function(){
   'use strict';
   var AC = window.AudioContext || window.webkitAudioContext;
   var KEY = 'lg3_mute';
-  var FUNDO = .2;   /* volume do fundo (zumbido de cada tela e ruídos soltos); o que a mão toca fica em 1 */
+  var FUNDO = .2;
 
   function rand(a, b){ return a + Math.random() * (b - a); }
 
-  /* ---------- os sons (recebem o contexto, pra poderem ser medidos fora da página) ---------- */
   function engine(ac, out, smp, front){
-    var cache = {}, E = {}, hand = front || out;   /* o roçar do cursor é da mão, não do fundo */
+    var cache = {}, E = {}, hand = front || out;
     function noiseBuf(brown){
       var k = brown ? 'b' : 'w';
       if (cache[k]) return cache[k];
@@ -41,7 +38,6 @@
       chain(noise(t, o.a + o.d + .05), filt(o.type || 'bandpass', o.f, o.q || 1), g, panner(o.p), out);
     }
 
-    /* papel */
     E.rustle = function(t, v, p){
       for (var i = 0, n = 5 + (Math.random() * 3 | 0); i < n; i++)
         grain(t + rand(0, .2), {f: rand(1700, 6200), q: rand(.6, 1.5), a: rand(.003, .02), d: rand(.02, .09), peak: rand(.12, .34) * v, p: p});
@@ -65,7 +61,6 @@
         grain(t + i * rand(.045, .075), {f: rand(3200, 5200), q: 3, a: .012, d: rand(.025, .05), peak: .32 * v, p: p});
     };
 
-    /* madeira, metal, água */
     E.thud = function(t, v, p){
       var o = osc('sine', 118, t, .3), g = gain(0);
       o.frequency.exponentialRampToValueAtTime(46, t + .16);
@@ -124,7 +119,6 @@
       chain(noise(t, 3.3), f, g, panner(p), out);
     };
 
-    /* fita e estática */
     E.burst = function(t, v){
       var dur = .5, g = gain(0), x = t, i, q, gg;
       g.gain.setValueAtTime(.0001, t);
@@ -154,7 +148,6 @@
       E.thud(t + .24, .8 * v, 0);
     };
 
-    /* ---------- o fundo de cada tela ---------- */
     E.bed = function(kind){
       var t = ac.currentTime, bus = gain(0), src = [], api = {}, fric = gain(0);
       bus.gain.setValueAtTime(.0001, t); bus.gain.linearRampToValueAtTime(1, t + (kind === 'rare' ? 3 : 1.6)); bus.connect(out);
@@ -182,11 +175,10 @@
         chain(o('sine', 43), sub, bus); chain(loop(true), filt('lowpass', 160), gain(.16), bus);
         api.move = function(x, y){
           var n = ac.currentTime;
-          b.frequency.setTargetAtTime(3121.6 + (x - .5) * 90, n, .25);     /* o batimento muda com o cursor */
+          b.frequency.setTargetAtTime(3121.6 + (x - .5) * 90, n, .25);
           sub.gain.setTargetAtTime(.05 + y * .09, n, .3);
         };
       } else {
-        /* arquivo raro: estática que "sintoniza" com o cursor + um acorde torto que vai subindo */
         var tune = filt('bandpass', 1100, 1.3), st = gain(.12), pad = gain(0), f1 = filt('bandpass', 640, 7), f2 = filt('bandpass', 1080, 8), saws = [];
         chain(loop(false), tune, st, bus); lfo(st.gain, 5.3, .035);
         pad.gain.setValueAtTime(.0001, t); pad.gain.linearRampToValueAtTime(.34, t + 6);
@@ -213,8 +205,7 @@
     return E;
   }
 
-  /* ---------- quando tocar o quê ---------- */
-  var EVENTS = {                      /* ruídos soltos de fundo: [nome, peso] */
+  var EVENTS = {
     index: {first: [2.5, 5], gap: [6, 17], list: [['creak', 3], ['knock', 1.2], ['drip', 1.4], ['groan', 1.2], ['rustle', 1.5]]},
     page:  {first: [5, 10], gap: [11, 28], list: [['creak', 2], ['drip', 1], ['rustle', 1.5], ['knock', .7]]},
     still: {first: [3, 7], gap: [8, 18], list: [['breath', 3], ['groan', 1], ['drip', 1]]},
@@ -228,7 +219,7 @@
       if (!window.fetch) return;
       fetch(p[1]).then(function(r){ if (!r.ok) throw 0; return r.arrayBuffer(); })
         .then(function(a){ return new Promise(function(ok, no){ ac.decodeAudioData(a, ok, no); }); })
-        .then(function(b){ smp[p[0]] = b; }).catch(function(){});   /* sem a amostra, sai a versão sintetizada */
+        .then(function(b){ smp[p[0]] = b; }).catch(function(){});
     });
   }
   function unlock(){
@@ -240,8 +231,8 @@
       meter = ac.createAnalyser(); meter.fftSize = 2048;
       master.connect(comp); comp.connect(meter); meter.connect(ac.destination);
       var low = ac.createGain(); low.gain.value = FUNDO; low.connect(master);
-      E = engine(ac, master, smp);              /* o que responde à mão */
-      B = engine(ac, low, smp, master);         /* o fundo */
+      E = engine(ac, master, smp);
+      B = engine(ac, low, smp, master);
       load();
     }
     if (ac.state === 'suspended' && !document.hidden) ac.resume();
@@ -278,10 +269,9 @@
   }
   function appear(){ if (ac && !muted) E.reel(ac.currentTime + .01, 1, 0); }
 
-  /* ---------- o que a mão faz ---------- */
   function hit(el, sel){ return el && el.closest ? el.closest(sel) : null; }
   function kindOf(el){
-    if (hit(el, '.neg, .sback')) return '';                 /* a troca de tela já faz o som */
+    if (hit(el, '.neg, .sback')) return '';
     if (hit(el, 'a.item.print, a.item.blank')) return 'print';
     if (hit(el, 'a.item.money, a.item.list')) return 'board';
     if (hit(el, 'a.item')) return 'slip';
@@ -306,7 +296,7 @@
     else if (k === 'slip') { E.rustle(t, 1.2, p); E.thud(t + .1, .32, p); }
     else if (k === 'board') { E.rustle(t, 1, p); E.scratch(t + .12, 1, p); }
     else if (k === 'link') E.flip(t, 1, p);
-    else if (k === 'bar') E.scratch(t, 1.3, p);                /* caneta na tarja */
+    else if (k === 'bar') E.scratch(t, 1.3, p);
     else if (k === 'photo') { E.tick(t, 1, p); E.thud(t + .01, .45, p); }
     else if (k === 'static') E.burst(t, .7);
     else if (k === 'paper') E.rustle(t, .6, p);
@@ -346,7 +336,6 @@
     if (document.hidden) ac.suspend(); else if (!muted) ac.resume();
   });
 
-  /* liga e desliga, no canto */
   var btn = document.createElement('button');
   btn.type = 'button'; btn.className = 'snd';
   btn.innerHTML = '<svg width="18" height="14" viewBox="0 0 18 14" aria-hidden="true"><path d="M1 5h3l4-4v12l-4-4H1z" fill="currentColor"/>' +
@@ -365,7 +354,6 @@
 
   window.LSND = {
     view: view, appear: appear,
-    /* só pra teste */
     _engine: engine,
     _state: function(){ return {ac: ac && ac.state, want: want, bed: bedName, muted: muted, samples: Object.keys(smp).sort()}; },
     _level: function(){

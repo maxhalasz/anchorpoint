@@ -8,7 +8,7 @@
 <style>
   html,body{margin:0;background:#000}
   body{
-    height:152000px;               /* this is the rest of your life */
+    height:152000px;
     overflow-x:hidden;position:relative;
     color:#b4b4b4;
     font-family:"Courier New",Courier,monospace;
@@ -17,7 +17,6 @@
   body::-webkit-scrollbar{width:0;height:0}
   body{scrollbar-width:none}
 
-  /* ~2px, a smudge of pale pixels unless you zoom in. hidden until scrolled to. */
   .spk{
     position:absolute;font-size:2px;line-height:2.6px;letter-spacing:0;white-space:pre;
     color:#b4b4b4;opacity:0;transition:opacity 1.6s ease;
@@ -25,9 +24,6 @@
   .spk.on{opacity:1}
   .spk::selection{background:#b71c1c;color:#fff}
 
-  /* the end, the answer: drag-select the void and the word is written there.
-     big enough to read as an answer once found, still invisible until then --
-     color kept a hair off pure black so contrast stays near zero at any size. */
   .buried{position:absolute;top:151250px;left:50%;transform:translateX(-50%);
     font-size:46px;color:#030303;letter-spacing:10px;text-decoration:none;white-space:nowrap}
   .buried::selection{background:#b71c1c;color:#fff}
@@ -38,7 +34,6 @@
 </head>
 <body>
 
-  <!-- TEXT: Max — four separate lines, spread down the drop -->
   <span class="spk" style="top:9000px;left:11%">Stuck in one body.</span>
   <span class="spk" style="top:34000px;right:13%;text-align:right">Stuck in one mind.</span>
   <span class="spk" style="top:59000px;left:9%">For the rest of your life.</span>
@@ -46,18 +41,15 @@
   <span class="spk" style="top:109000px;left:14%">No door on this side either.</span>
   <span class="spk" style="top:134000px;right:12%;text-align:right">you keep doing it &mdash; the only thing here you do without choosing.</span>
 
-  <span class="buried">blink</span>
+  <span class="buried"></span>
 
   <div id="done">&hellip;</div>
 
-  <!-- one word. it is the thing you keep doing without choosing. type it here (no box)
-       to go on. the same word in the site index opens a different page. -->
-  <!-- stuck: drag the dark near the bottom and the word is written there. -->
+<script src="base.js"></script>
 <script>
 (function(){
   try{ var v=(parseInt(localStorage.getItem('st_visits'),10)||0)+1; localStorage.setItem('st_visits',String(v)); }catch(e){}
 
-  // messages fade in as they scroll into view
   var seen = document.querySelectorAll('.spk');
   if('IntersectionObserver' in window){
     var io = new IntersectionObserver(function(es){
@@ -68,14 +60,16 @@
     seen.forEach(function(s){ s.classList.add('on'); });
   }
 
-  // the word is "blink" — the thing you keep doing without choosing. typing it
-  // HERE is the way on (-> feed). the buried text spells it out for anyone stuck.
-  // typing the same word into the site INDEX opens blink.html instead. on purpose.
-  var TARGET = 'blink';   // TEXT: Max
+  var low = document.querySelector('.buried');
+  window.addEventListener('scroll', function(){
+    if(!low.textContent && window.pageYOffset > 140000) low.textContent = atob('Ymxpbms=');
+  }, {passive:true});
   var buf = '';
   window.addEventListener('keydown', function(e){
     if(e.key && e.key.length === 1) buf = (buf + e.key.toLowerCase()).slice(-12);
-    if(buf.indexOf(TARGET) !== -1){
+    var hit = false;
+    for(var i=0;i<buf.length;i++) if(K.h(buf.slice(i)) === '2g17qk6hmzk') hit = true;
+    if(hit){
       var d = document.getElementById('done');
       d.style.display = 'flex';
       setTimeout(function(){ location.href = 'feed.html'; }, 650);

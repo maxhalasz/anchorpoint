@@ -45,7 +45,7 @@
 <div class="wrap">
   <h1>Guestbook</h1>
   <div class="sub">I put this here years ago and mostly forgot about it. Sign it if you
-  want to. I do read it. <!-- TEXT: Max --></div>
+  want to. I do read it.  </div>
   <div class="count" id="count">&nbsp;</div>
 
   <div class="sign">
@@ -68,7 +68,6 @@
   <div class="foot"><a href="index.html">&larr; AnchorPoint</a></div>
 </div>
 
-<!-- create-only /guestbook on firebase. entries are read live; the archive below is fixed. -->
 <script>
 (function(){
   var LS; try{ LS = window.localStorage; }catch(e){ LS = null; }
@@ -78,7 +77,6 @@
       said = document.getElementById('said'),
       go = document.getElementById('go');
 
-  // fixed archive — TEXT: Max
   var ARCHIVE = [
     { n:'Dana', loc:'Ohio', ts:'2014-03', m:'found this looking for a number my mother used to call. it is a good little site. thank you for keeping it up.' },
     { n:'a night owl', loc:'', ts:'2016-11', m:'got me through a rough one around 3am. that is all. thanks.' },
@@ -105,7 +103,6 @@
 
   ARCHIVE.forEach(function(e){ archEl.appendChild(row(e, e.ts)); });
 
-  // ---- live entries ----
   var db = null;
   try{ if(window.firebase && firebase.apps && firebase.apps.length) db = firebase.database(); }catch(e){}
 

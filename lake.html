@@ -23,7 +23,6 @@
   .quote{color:#55635f;letter-spacing:.05em;margin:0 0 66px}
   .quote .a{color:#6c7b76}
 
-  /* the glass skin */
   .glass{position:relative;height:1px;margin:0 0 2px;
     background:linear-gradient(90deg,transparent 2%,rgba(150,185,190,.28) 50%,transparent 98%);
     box-shadow:0 -14px 26px -14px rgba(120,160,165,.10),0 10px 30px -10px rgba(0,0,0,.7);
@@ -39,7 +38,6 @@
     letter-spacing:.05em;margin:0 0 40px;pointer-events:none;user-select:none;
     transition:opacity .7s ease}
 
-  /* what the still water gives back */
   .deep{opacity:0;filter:blur(10px);transform:translateY(26px);
     pointer-events:none;color:#5a6a65;will-change:opacity,filter,transform}
   .deep .h{color:#31413c;font-size:12px;letter-spacing:.28em;margin-bottom:16px}
@@ -63,41 +61,29 @@
 <body>
   <div class="wrap g1-scope">
     <p class="quote">Listen to the silence of <span class="a">the lake</span>. It does not
-    ripple; it does not flow. It hides the corpses beneath a glass skin. <!-- TEXT: Max --></p>
+    ripple; it does not flow. It hides the corpses beneath a glass skin.  </p>
 
     <div class="glass" id="glass"></div>
     <p class="mirror">Listen to the silence of the lake.</p>
 
-    <div class="deep" id="deep">
-      <div class="h">in the order they come up &mdash;</div>
-      <ul>
-        <li>ann.</li>
-        <li>the man who ran the depot.</li>
-        <li>somebody&rsquo;s father, third pew, left side.</li>
-        <li>a girl who had a red coat.</li>
-        <li class="none">&mdash; and the rest, which will not surface.</li>
-      </ul>
-      <span class="way">the county kept one page of them.
-        <a href="stillwater.html">&rarr;</a></span>
-    </div>
+    <div class="deep" id="deep"></div>
   </div>
 
   <span class="buried">it does not ripple. it does not flow. neither do you.</span>
 
-<!-- hold still, below the skin, with the cursor in the page. the water clears when you do.
-     any movement sends it back down. once it has fully surfaced it stays up until reload. -->
 <script>
 (function(){
   var glass  = document.getElementById('glass');
   var deep   = document.getElementById('deep');
   var mirror = document.querySelector('.mirror');
-  var HOLD   = 13000;              // ms of stillness for a full reveal
-  var moved  = false;             // has the cursor moved at least once since load
-  var inside = true;              // is the pointer within the page
-  var curY   = -1;                // last known pointer Y
-  var holdStart = null;           // when the current qualifying still-hold began
-  var shown  = 0;                 // eased display value
-  var locked = false;             // once fully surfaced, stays until reload
+  var D = 'CiAgICAgIDxkaXYgY2xhc3M9ImgiPmluIHRoZSBvcmRlciB0aGV5IGNvbWUgdXAgJm1kYXNoOzwvZGl2PgogICAgICA8dWw+CiAgICAgICAgPGxpPmFubi48L2xpPgogICAgICAgIDxsaT50aGUgbWFuIHdobyByYW4gdGhlIGRlcG90LjwvbGk+CiAgICAgICAgPGxpPnNvbWVib2R5JnJzcXVvO3MgZmF0aGVyLCB0aGlyZCBwZXcsIGxlZnQgc2lkZS48L2xpPgogICAgICAgIDxsaT5hIGdpcmwgd2hvIGhhZCBhIHJlZCBjb2F0LjwvbGk+CiAgICAgICAgPGxpIGNsYXNzPSJub25lIj4mbWRhc2g7IGFuZCB0aGUgcmVzdCwgd2hpY2ggd2lsbCBub3Qgc3VyZmFjZS48L2xpPgogICAgICA8L3VsPgogICAgICA8c3BhbiBjbGFzcz0id2F5Ij50aGUgY291bnR5IGtlcHQgb25lIHBhZ2Ugb2YgdGhlbS4KICAgICAgICA8YSBocmVmPSJzdGlsbHdhdGVyLmh0bWwiPiZyYXJyOzwvYT48L3NwYW4+';
+  var HOLD   = 13000;
+  var moved  = false;
+  var inside = true;
+  var curY   = -1;
+  var holdStart = null;
+  var shown  = 0;
+  var locked = false;
   var stirT  = 0;
 
   function glassTop(){ return glass.getBoundingClientRect().top; }
@@ -137,6 +123,8 @@
     shown += (target - shown) * 0.06;
     if(shown < 0.0005) shown = 0;
 
+    if(shown > 0.3){ if(!deep.firstChild) deep.innerHTML = atob(D); }
+    else if(shown < 0.05 && deep.firstChild) deep.innerHTML = '';
     deep.style.opacity   = shown.toFixed(3);
     deep.style.filter    = 'blur(' + ((1-shown)*10).toFixed(2) + 'px)';
     deep.style.transform = 'translateY(' + ((1-shown)*26).toFixed(1) + 'px)';

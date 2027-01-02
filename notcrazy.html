@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
+<script src="base.js"></script>
 <script>
-/* reached through the feed, or through the thin place in the dream — not by typing */
 (function(){try{
-  if(/[?&]dev\b/.test(location.search)) return;
+  if(K.g) return;
   if(localStorage.getItem('ap_pass_nc') === '1') return;
   if(sessionStorage.getItem('ap_gate_nc') === '1'){
     sessionStorage.removeItem('ap_gate_nc');
@@ -30,9 +30,6 @@
   .big{position:relative;font-size:min(8vw,58px);font-weight:bold;letter-spacing:normal;
     font-family:Arial,Helvetica,sans-serif;white-space:nowrap;
     color:#eef1ea;animation:flick 2.1s steps(1) infinite}
-  /* the one thing wrong with an otherwise completely ordinary heading --
-     a single letter set in a different, equally mundane font, like it was
-     typed on another machine and pasted in */
   .big .odd{font-family:"Times New Roman",Times,serif;display:inline-block;
     transform:translateY(3px) rotate(-3deg)}
   .big::before,.big::after{content:attr(data-text);position:absolute;left:0;top:0;width:100%}
@@ -49,13 +46,10 @@
   @keyframes sh1{0%,100%{transform:translate(-2px,0)}20%{transform:translate(-11px,4px)}45%{transform:translate(4px,-3px)}70%{transform:translate(-7px,2px)}}
   @keyframes sh2{0%,100%{transform:translate(2px,0)}20%{transform:translate(11px,-4px)}45%{transform:translate(-4px,3px)}70%{transform:translate(7px,-2px)}}
 
-  /* a corrupted double of the same phrase, slammed on screen and gone --
-     no new words, just the existing title breaking apart for a beat */
   .ghost{position:fixed;z-index:4;pointer-events:none;font-weight:bold;letter-spacing:normal;
     font-family:Arial,Helvetica,sans-serif;
     color:#ff3b3b;mix-blend-mode:screen;opacity:0;white-space:nowrap}
 
-  /* a single frame of wrongness, never a repeating strobe */
   #invert{position:fixed;inset:0;z-index:6;pointer-events:none;background:#fff;mix-blend-mode:difference;opacity:0}
 
   .lines{font-size:14px;line-height:2.1;color:#8f978c;min-height:5em}
@@ -65,7 +59,6 @@
   .lines .in:nth-child(3){animation-delay:1.6s}
   @keyframes surf{0%,100%{opacity:0}8%{opacity:.9}18%{opacity:.15}28%{opacity:.75}40%{opacity:0}}
 
-  /* the full address, only when you drag over it */
   .buried{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);color:#000;font-size:12px;letter-spacing:1px}
   .buried::selection{background:#b71c1c;color:#fff}
 
@@ -92,12 +85,10 @@
     </div>
   </div>
 
-  <!-- forward: ledger/  ·  contact: anunusualfriend00@gmail.com  (TEXT: Max) -->
   <span class="buried">anunusualfriend00@gmail.com &nbsp;/&nbsp; ledger/</span>
 
 <script>
 (function(){
-  // noise rendered small then scaled up — full-screen per-pixel was the load hitch
   var c = document.getElementById('noise'), ctx = c.getContext('2d');
   var buf = document.createElement('canvas'), bx = buf.getContext('2d');
   var BW = 150, BH = 150;
@@ -125,8 +116,6 @@
     }
   }, 900);
 
-  // a single frame of inverted wrongness -- deliberately irregular, never a
-  // repeating strobe (isolated flashes, well under any seizure-risk rate)
   var invert = document.getElementById('invert');
   (function invertLoop(){
     invert.style.opacity = '.85';
@@ -134,9 +123,7 @@
     setTimeout(invertLoop, 9000 + Math.random()*13000);
   })();
 
-  // the title corrupting itself for a beat -- same phrase, broken glyphs,
-  // thrown somewhere else on screen. no new words, just this one breaking.
-  var GHOST_SRC = 'You are not crazy';   // TEXT: Max (same phrase as .big)
+  var GHOST_SRC = 'You are not crazy';
   var ZALGO = ['\u0316','\u0317','\u0321','\u0322','\u0300','\u0301','\u0489','\u035d'];
   function corrupt(s){
     var out = '';
@@ -158,7 +145,6 @@
     setTimeout(ghostLoop, 4200 + Math.random()*4800);
   })();
 
-  // ---- audio: the static has a sound, and something in it that should not be there ----
   var ac = null, master = null, live = true, knockBuf = null;
   function startSound(){
     if(ac) return;
@@ -166,13 +152,6 @@
       var Ctx = window.AudioContext || window.webkitAudioContext; ac = new Ctx();
       master = ac.createGain(); master.gain.value = 0; master.connect(ac.destination);
 
-      // static bed -> muffled (lowpass + a peaking hump give it a hollow
-      // through-the-wall body, same as before) but now built from grains
-      // instead of one continuous loop: a short noise buffer re-fired every
-      // 15-45ms with its own short envelope and a little random pitch, 2-3
-      // overlapping at once -- the standard granular-synthesis recipe (fire
-      // short overlapping grains off an audio clock) -- so the texture reads
-      // as crunchy/grainy rather than a smooth hiss, even muffled this dark.
       var lp = ac.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=1000; lp.Q.value=0.3;
       var hump = ac.createBiquadFilter(); hump.type='peaking'; hump.frequency.value=330; hump.Q.value=1.1; hump.gain.value=8;
       var sg = ac.createGain(); sg.gain.value=0.38;
@@ -211,13 +190,11 @@
         .then(function(ab){ return ac.decodeAudioData(ab); })
         .then(function(buf){ knockBuf = buf; }).catch(function(){ knockBuf = null; });
 
-      // a mains-ish hum living inside it — quietly wrong
       var hum = ac.createOscillator(); hum.type='sine'; hum.frequency.value=59.94;
       var hum3 = ac.createOscillator(); hum3.type='sine'; hum3.frequency.value=180;
       var hg = ac.createGain(); hg.gain.value=0.05; hum.connect(hg); hum3.connect(hg); hg.connect(master);
       hum.start(); hum3.start();
 
-      // sub throb
       var sub = ac.createOscillator(); sub.type='sine'; sub.frequency.value=34;
       var subg = ac.createGain(); subg.gain.value=0; sub.connect(subg); subg.connect(master); sub.start();
       (function throb(){
@@ -236,13 +213,11 @@
     }catch(e){ ac = null; }
   }
 
-  // every so often, one thing the static is not supposed to do
   function odd(){
     if(!ac || !live) return;
     var t = ac.currentTime, pick = Math.random();
     var g = ac.createGain(); g.connect(master);
     if(pick < 0.78){ oddCore(t, pick/0.78, g); return; }
-    // a harsh digital screech -- distorted, short, gone. the "more aggressive" jolt.
     var shape = ac.createWaveShaper(); var curve = new Float32Array(256);
     for(var ci=0; ci<256; ci++){ var x = ci/128 - 1; curve[ci] = Math.tanh(x*9); }
     shape.curve = curve; shape.oversample = '4x';
@@ -263,12 +238,11 @@
   }
   function oddCore(t, pick, g){
     if(pick < 0.42){
-      // a knock — the real fall, dropped low
       var lp = ac.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value = 260 + Math.random()*160;
       lp.connect(g);
       if(knockBuf){
         var s = ac.createBufferSource(); s.buffer = knockBuf;
-        s.playbackRate.value = 0.7 + Math.random()*0.15;   // slower/heavier
+        s.playbackRate.value = 0.7 + Math.random()*0.15;
         g.gain.value = 0.5;
         s.connect(lp); s.start(t);
       }else{
@@ -279,7 +253,6 @@
         ns.connect(lp); ns.start(t);
       }
     }else if(pick < 0.72){
-      // a low presence that swells in and goes
       var a = ac.createOscillator(), c2 = ac.createOscillator();
       a.type='sine'; a.frequency.value=94; c2.type='sine'; c2.frequency.value=96.7;
       g.gain.setValueAtTime(0.0001, t);
@@ -287,7 +260,6 @@
       g.gain.exponentialRampToValueAtTime(0.0001, t + 4.2);
       a.connect(g); c2.connect(g); a.start(t); c2.start(t); a.stop(t+4.4); c2.stop(t+4.4);
     }else{
-      // a rising hiss, cut off
       var bb = ac.createBuffer(1, ac.sampleRate, ac.sampleRate), bd = bb.getChannelData(0);
       for(var k=0;k<bd.length;k++) bd[k] = (Math.random()*2-1);
       var rb = ac.createBufferSource(); rb.buffer = bb;

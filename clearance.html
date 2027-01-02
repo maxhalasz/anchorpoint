@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
+<script src="base.js"></script>
 <script>
-/* reached only through the feed -- same gate convention as notcrazy.html */
 (function(){try{
-  if(/[?&]dev\b/.test(location.search)) return;
+  if(K.g) return;
   if(localStorage.getItem('ap_pass_cl') === '1') return;
   if(sessionStorage.getItem('ap_gate_cl') === '1'){
     sessionStorage.removeItem('ap_gate_cl');
@@ -18,7 +18,7 @@
 }catch(e){}})();
 </script>
 <script src="ds-x.js"></script>
-<script src="clearance-audio.js?v=3"></script>
+<script src="clearance-audio.js?v=4"></script>
 <title> </title>
 <link rel="stylesheet" href="glitch-signal.css">
 <style>
@@ -36,10 +36,6 @@
     background:#1c1c19;color:#c6ccbe;border:1px solid #3a3a34;cursor:pointer}
   .ans button:hover{background:#242420}
 
-  /* the same low-weight treatment as the rest of the page's text -- a
-     standard-looking utility link, not a decoy prop. it is bait because of
-     what clicking it means (handing this off instead of working it out
-     yourself), never because it looks different from anything else here */
   .report{margin-top:54px;font-size:12px}
   .report a{color:#5c5c56;text-decoration:none;border-bottom:1px dotted rgba(100,100,92,.5)}
 
@@ -60,22 +56,6 @@
 
   <canvas id="veil"></canvas>
 
-<!-- not a cipher this time -- a cipher is a solo skill, and that's exactly
-     what it shouldn't test for. the real phrase ("you are not the only one
-     who heard it") is split into 3 short pieces, one per player at the
-     table; this browser gets exactly one of them (?p=1..3 picks it, a GM
-     can hand each player a different link; with no ?p it settles on one at
-     random and keeps it, so a bare shared link still mostly spreads people
-     out). nobody alone has the whole thing, on purpose -- same principle
-     Valve's Potato Sack/Defense Grid ARG used (players were handed
-     different puzzle tools by a hash of their Steam ID and had to find
-     each other to pool them), and the one Cicada 3301's later stages
-     leaned on too (private, graduated access gated behind things a solo
-     actor can't fake). someone working this alone, without real people who
-     trust each other to compare notes with, is structurally stuck at a
-     third of the answer no matter how good they are at puzzles. a wrong
-     answer -- including an incomplete one -- goes straight to notyet.html,
-     same as "report this"; there is no retry. -->
 <script>
 (function(){
   var veil = document.getElementById('veil');
@@ -91,14 +71,13 @@
     })(performance.now());
   }
 
-  var ANSWER = 'you are not the only one who heard it';
-  var FRAGS = ['you are not', 'the only one', 'who heard it'];
+  var P = ['8b5620dca888cb9416fde9','95897680623dfcb3b17ec9b0','d2d69e4fca3415982b3efe78'];
+  function part(i){ return K.open(P[i], 'p' + i); }
   function norm(s){ return (s || '').toLowerCase().replace(/[^a-z ]+/g, '').replace(/\s+/g, ' ').trim(); }
 
   var fragEl = document.getElementById('frag');
-  var dev = /[?&]dev\b/.test(location.search);
-  if(dev){
-    fragEl.innerHTML = FRAGS.map(function(f){ return '<p class="code">' + f + '</p>'; }).join('');
+  if(K.g){
+    fragEl.innerHTML = P.map(function(f, i){ return '<p class="code">' + part(i) + '</p>'; }).join('');
   }else{
     var m = location.search.match(/[?&]p=([1-3])\b/);
     var idx;
@@ -112,14 +91,14 @@
         try{ localStorage.setItem('ap_cl_frag', String(idx + 1)); }catch(e){}
       }
     }
-    fragEl.innerHTML = '<p class="code">' + FRAGS[idx] + '</p>';
+    fragEl.innerHTML = '<p class="code">' + part(idx) + '</p>';
   }
 
   var dec = document.getElementById('dec'), send = document.getElementById('send');
 
   function submit(){
     dec.disabled = true; send.disabled = true;
-    if(norm(dec.value) === ANSWER){
+    if(K.h(norm(dec.value)) === '1t4s1bovykh'){
       try{ sessionStorage.setItem('ap_gate_nc', '1'); }catch(err){}
       var next = function(){ go('notcrazy.html'); };
       if(window.AP_X){ AP_X.fire().then(next, next); } else { next(); }

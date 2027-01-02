@@ -1,10 +1,9 @@
 (function(){
   'use strict';
   var D = window.LEDGER, F = D.files, app = document.getElementById('app');
-  var REVIEW = /[?&]revisar\b/.test(location.search);   /* mostra quais parágrafos ainda são rascunho */
+  var REVIEW = /[?&]revisar\b/.test(location.search);
   var indexScroll = 0, current = null, armed = false;
 
-  /* lote aberto (1 = tudo o que existe hoje; as expansões virão como 2, 3) */
   function lote(){
     try { var s = parseInt(localStorage.getItem('lg3_lote'), 10); if (s >= 1 && s <= 3) return s; } catch (e) {}
     return 1;
@@ -17,7 +16,6 @@
   function rnd(s){ return function(){ s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; }; }
   function pct(v, of){ return (v / of * 100).toFixed(2) + '%'; }
 
-  /* ---------- quadro ---------- */
   function shot(src){ return '<span class="ph" style="background-image:url(img/' + src + '.webp)"></span>'; }
   function tapes(b, h){
     return (b.tape || []).map(function(t){
@@ -77,7 +75,6 @@
                     '<div class="vig"></div><div class="dirt"></div>';
   }
 
-  /* ---------- página (A) ---------- */
   function rail(cur){
     var out = '<a class="home" href="#">‹ the ledger</a>';
     D.rail.forEach(function(g){
@@ -104,7 +101,6 @@
     var pics = f.photos || [], photo = pics.map(function(p, i){
       return '<figure class="ph-print" style="--ar:' + p[1] + '">' + shot(p[0]) + '<span class="tape ' + (i ? 't3' : 't2') + '"></span></figure>';
     }).join('');
-    /* as fotos são a página, com o texto embaixo: uma só, empilhadas (deitadas) ou lado a lado (em pé) */
     if (photo) photo = '<div class="plates ' + (pics.length < 2 ? 'solo' : pics[0][1] > 1.2 ? 'stack' : 'side') + '">' + photo + '</div>';
     var slot = f.slot ? '<div class="slot"><span class="in"' + (typeof f.slot === 'string' ? ' style="background-image:url(img/' + esc(f.slot) + ')"' : '') + '></span><span class="tape t1"></span></div>' : '';
     var list = f.list ? '<div class="listhead">' + esc(f.listHead) + '</div><ul class="fac">' +
@@ -122,7 +118,6 @@
       refs(f) + '<div class="frame"></div><div class="vig"></div><div class="dirt"></div></div>';
   }
 
-  /* ---------- Stillsite (C) ---------- */
   function renderStill(id, f){
     var pos = [[0,32],[184,92],[286,-6]];
     var bgi = 'background-image:url(img/' + f.photos[0][0] + '.webp)';
@@ -143,12 +138,10 @@
       '<div class="frame-cold"></div><div class="vig"></div><div class="dirt"></div></div>';
   }
 
-  /* ---------- o arquivo raro ---------- */
   var rareTimers = [];
   function later(fn, ms){ rareTimers.push(setTimeout(fn, ms)); }
   function clearRare(){ rareTimers.forEach(clearTimeout); rareTimers = []; }
 
-  /* aparece de vez em quando no índice (garantido a cada 9 visitas) e some em 6 s */
   function maybeRare(){
     var n = 0;
     try { n = +localStorage.getItem('lg3_n') || 0; } catch (e) {}
@@ -160,7 +153,7 @@
       var a = document.createElement('a');
       a.className = 'neg'; a.href = '#0'; a.setAttribute('aria-label', '▓▒░');
       a.innerHTML = '<i></i><i></i><i></i><i></i>';
-      a.addEventListener('click', function(){ armed = true; });     /* só abre clicando na tira */
+      a.addEventListener('click', function(){ armed = true; });
       stage.appendChild(a);
       if (window.LSND) LSND.appear();
       later(function(){ a.classList.add('gone'); later(function(){ a.remove(); }, 900); }, 6000);
@@ -168,7 +161,7 @@
   }
 
   function renderRare(){
-    var bg = 'background-image:url(img/' + (Math.random() < .5 ? 'n1b.webp' : 'n2.webp') + ')';   /* sorteia a cada abertura */
+    var bg = 'background-image:url(img/' + (Math.random() < .5 ? 'n1b.webp' : 'n2.webp') + ')';
     app.innerHTML = '<div class="static"><div class="sbg" style="' + bg + '"></div><div class="float" aria-hidden="true"><i></i></div><div class="field" aria-hidden="true"></div>' +
                     '<div class="scan"></div><a class="sback" href="#">‹ th▒ l▓dger</a><div class="vig"></div><div class="dirt"></div></div>';
     var F_ = app.querySelector('.field'), r = rnd(90317), i;
@@ -186,12 +179,10 @@
       F_.appendChild(e);
     }
     function box(cls, css){ var e = document.createElement('div'); e.className = cls; e.style.cssText = css; F_.appendChild(e); }
-    /* fatias do fundo deslocadas */
     for (i = 0; i < 11; i++) {
       var h = 4 + r() * 26, y = r() * 880;
       box('slice', bg + ';top:' + y + 'px;height:' + h + 'px;background-position:' + ((r() - .5) * 180) + 'px ' + (-y) + 'px;filter:brightness(' + (1.4 + r() * 1.4) + ')');
     }
-    /* colunas de lixo */
     for (i = 0; i < 9; i++) {
       var col = '', n = 8 + Math.floor(r() * 26);
       for (var j = 0; j < n; j++) {
@@ -201,7 +192,6 @@
       }
       add(col, 'd', Math.floor(r() * 1360), Math.floor(r() * 700), 9 + Math.floor(r() * 5), .12 + r() * .22, 'line-height:1.15');
     }
-    /* palavras soltas */
     for (i = 0; i < 58; i++) {
       var t = W[Math.floor(r() * W.length)], k = r(), cls = k < .34 ? 'g' : (k < .58 ? 's' : 'd');
       var size = r() < .12 ? 44 + r() * 54 : 11 + r() * 17, op = .16 + r() * r() * .8, x = -60 + r() * 1440, yy = r() * 880, ex = '';
@@ -215,7 +205,6 @@
     for (i = 0; i < 9; i++) box('blk', 'left:' + (r() * 1360) + 'px;top:' + (r() * 860) + 'px;width:' + (20 + r() * 190) + 'px;height:' + (3 + r() * 18) + 'px;opacity:' + (.25 + r() * .6));
   }
 
-  /* ---------- acabamento ---------- */
   function torn(el, i){
     var w = el.offsetWidth, h = el.offsetHeight;
     if (!w || !h) return;
@@ -270,11 +259,11 @@
       renderRare(); fit(); window.scrollTo(0, 0); sound('rare');
       return;
     }
-    if (id === '0') { history.replaceState(null, '', location.pathname + location.search); id = ''; }   /* sem o clique na tira: silêncio, e o endereço volta a servir */
+    if (id === '0') { history.replaceState(null, '', location.pathname + location.search); id = ''; }
     if (!Object.prototype.hasOwnProperty.call(F, id)) id = '';
     var f = id ? F[id] : null;
     if (f && f.goto && isOpen(id)) { id = f.goto; f = F[id]; }
-    if (f && !isOpen(id)) {               /* trancado: silêncio */
+    if (f && !isOpen(id)) {
       history.replaceState(null, '', location.pathname + location.search);
       id = ''; f = null;
     }

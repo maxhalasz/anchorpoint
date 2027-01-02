@@ -9,7 +9,6 @@
 <style>
   html,body{margin:0;background:#050505;color:#484848;
     font-family:"Courier New",Courier,monospace;font-size:15px;line-height:1.85}
-  /* a coarse dither over everything */
   body::before{content:"";position:fixed;inset:0;z-index:5;pointer-events:none;opacity:.55;
     background-image:
       repeating-linear-gradient(0deg,#0000 0 1px,#00000055 1px 2px),
@@ -29,10 +28,6 @@
   p{margin:0 0 14px}
   .lo{color:#383838}
 
-  /* the page splits into a narrow margin column (the broken-file log,
-     running alongside like an annotation) and a main column that is
-     NOT centered under the heading -- it sits further right and each
-     block inside it keeps drifting, not stacking on one axis */
   .split{display:grid;grid-template-columns:180px 1fr;gap:0 40px;align-items:start}
   @media (max-width:680px){.split{display:block}}
 
@@ -43,17 +38,11 @@
 
   .main{display:flex;flex-direction:column;min-width:0}
 
-  /* a scrap that came in with the word -- set off-axis, like it was
-     dropped in rather than laid out */
   .scrap{align-self:flex-start;border:1px solid #1c1c1c;background:#080808;padding:14px 16px;
     margin:0 0 30px;max-width:460px;color:#565656;font-size:13.5px;line-height:1.75;
     transform:rotate(-.6deg)}
   .scrap .m{display:block;color:#2c2c2c;font-size:11px;letter-spacing:.2em;margin:10px 0 0}
 
-  /* the four bytes, deliberately harder to scan: each digit sits at its
-     own small vertical/rotation offset (still plain "0"/"1" text nodes,
-     nothing about the value changes). pushed to the far edge of the
-     main column instead of sitting under the quote */
   .box{position:relative;align-self:flex-end;border:1px solid #242424;color:#323232;
     font-size:13px;letter-spacing:.34em;white-space:pre;line-height:2.1;
     padding:14px 18px;margin:10px 0 0}
@@ -67,8 +56,6 @@
   .blab{align-self:flex-end;color:#1c1c1c;font-size:11px;letter-spacing:.4em;margin:8px 4px 0 0;
     transform:rotate(-1deg)}
 
-  /* three echoes of the same line, scattered down the page at different
-     positions instead of three lines stacked in one spot */
   .dewrap{position:relative;min-height:260px;margin-top:8px}
   .de{position:absolute;color:#4d4d4d;letter-spacing:.5em;line-height:1.45;margin:0;white-space:nowrap}
   .de.a{top:0;left:0}
@@ -80,11 +67,9 @@
   .anchor{display:block;width:88px;
     filter:grayscale(1) invert(1) contrast(1.35) brightness(.32);
     opacity:.5;mix-blend-mode:screen;animation:jit 7s steps(1) infinite}
-  /* a tiny live area just to the right of the mark */
   .anchorbox a{position:absolute;left:94px;top:50%;width:12px;height:12px;
     transform:translateY(-50%);cursor:pointer}
 
-  /* only legible if you drag over it */
   .under{color:#080808;font-size:13px;line-height:1.7;margin-top:30px;max-width:460px}
   .under::selection{background:#42708c;color:#050505}
 </style>
@@ -131,8 +116,6 @@
   </div>
 </div>
 
-<!-- blue -> here. four bytes -> a word (lake). the scrap is flavor only now, no email fork.
-     the mark at the bottom still goes one place: your own record. -->
 <script src="glitch-signal.js"></script>
 </body>
 </html>

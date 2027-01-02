@@ -3,3 +3,7 @@ Thumbs.db
 *~
 *.swp
 .vscode/
+
+_privado/
+README.md
+aud/README.md

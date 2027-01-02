@@ -6,7 +6,6 @@ figure{margin:0}
 .x{display:inline-block;height:.86em;width:var(--w,5ch);max-width:100%;vertical-align:-.1em;background:#0b0c08;box-shadow:0 0 0 1px rgba(255,255,255,.05),1px 1px 0 rgba(0,0,0,.35);transform:rotate(-.35deg)}
 .x.dim{background:currentColor}
 
-/* camadas de sujeira (não recebem clique) */
 .vig,.dirt,.frame,.frame-cold{position:fixed;inset:0;pointer-events:none}
 .vig{z-index:80;box-shadow:inset 0 0 180px 40px rgba(0,0,0,.72)}
 .dirt{z-index:90;background:url(img/dirt.webp) center/cover;mix-blend-mode:screen;opacity:.3}
@@ -18,7 +17,6 @@ figure{margin:0}
 .t2{background-image:url(img/tape2.webp)}
 .t3{background-image:url(img/tape3.webp)}
 
-/* ================= quadro (B) ================= */
 .board{position:fixed;inset:0;overflow:hidden;background:radial-gradient(ellipse 75% 70% at 50% 42%,rgba(10,13,9,.38),rgba(5,6,4,.86)),url(../img/tex/photocopy-black.jpg) center/cover}
 .stage{position:absolute;left:0;top:0;width:1440px;height:900px;transform-origin:0 0}
 .item{position:absolute;display:block;transform:rotate(var(--rot,0deg))}
@@ -62,7 +60,6 @@ a.slip:hover,a.list:hover,a.money:hover{filter:drop-shadow(0 18px 18px rgba(0,0,
 .second{position:absolute;transform:rotate(var(--r2,0deg))}
 .second .tape{left:50%;top:-13px;margin-left:-46px;--r:-3deg}
 
-/* o arquivo raro: tira de negativo que aparece e some */
 .neg{position:absolute;left:566px;top:826px;width:372px;height:66px;display:flex;gap:10px;padding:11px 16px;background:#050504;border:1px solid #3a3a2c;box-shadow:0 10px 22px rgba(0,0,0,.8);transform:rotate(-1.2deg);z-index:85;animation:negin .6s steps(5) both}
 .neg i{flex:1;background:center/190% auto;filter:brightness(2.9) sepia(.7);opacity:.75}
 .neg i:nth-child(odd){background-image:url(img/n1.webp)}
@@ -74,7 +71,6 @@ a.slip:hover,a.list:hover,a.money:hover{filter:drop-shadow(0 18px 18px rgba(0,0,
 .neg.gone{animation:none;opacity:0;transition:opacity .8s}
 @keyframes negin{0%{opacity:0}40%{opacity:1}60%{opacity:.25}100%{opacity:1}}
 
-/* quadro em tela estreita: duas colunas */
 body.narrow{overflow-x:hidden}
 body.narrow .board{position:relative;inset:auto;min-height:100vh;overflow:visible;overflow-x:clip}
 body.narrow .stage{position:static;width:auto;height:auto;max-width:720px;margin:0 auto;columns:2;column-gap:20px;padding:18px 18px 70px}
@@ -96,7 +92,6 @@ body.narrow .gap{display:block;column-span:all;height:6px}
 body.narrow .second{left:auto!important;right:-5%;top:-12%!important;width:60%!important}
 body.narrow .neg{position:fixed;left:12px;right:12px;top:auto;bottom:10px;width:auto;z-index:85}
 
-/* ================= página (A) ================= */
 .page{position:relative;min-height:100vh;overflow:hidden}
 .ground{position:fixed;inset:0;background:radial-gradient(ellipse 60% 70% at 52% 40%,#1b1e14,#0b0c08 72%),#0a0b08}
 .sheetwrap{position:relative;z-index:10;width:min(786px,calc(100vw - 600px));margin:0 auto;padding-top:34px}
@@ -106,7 +101,6 @@ body.moss .sheet{background-image:url(img/sheet-b.webp);color:#d5d3bf}
 .sheet h1{font-weight:500;font-size:44px;line-height:1.08;letter-spacing:-.018em;margin:18px 0 26px;font-variation-settings:'opsz' 72}
 .sheet p{font-size:19px;line-height:1.66;margin-bottom:18px;font-variation-settings:'opsz' 18}
 .sheet p.under{font-style:italic;text-align:center;margin:34px 0 0}
-/* texto ainda não aprovado pelo Max: risco vermelho na margem, só com ?revisar */
 .draft{position:relative;margin:30px 0 0;padding:4px 0 0 20px;border-left:2px solid rgba(138,34,22,.6)}
 .draft .tag{position:absolute;left:12px;top:-19px;font:10px 'IBM Plex Mono',monospace;letter-spacing:.18em;color:#8a2216}
 .plates+p,.plates+.draft{margin-top:38px}
@@ -173,7 +167,6 @@ body.moss .stain{mix-blend-mode:normal;opacity:.7}
   .ph-print{float:none;width:100%;margin:0 0 24px;transform:rotate(1.2deg)}
 }
 
-/* ================= Stillsite (C) ================= */
 .still{position:relative;min-height:100vh;overflow:hidden;color:#d9ddcc}
 .still .bg{position:fixed;inset:-40px;background:url(img/p04.webp) center/cover;filter:blur(13px) brightness(.34) saturate(.7) contrast(1.15)}
 .still .bg2{position:fixed;inset:-40px;background:url(img/p04.webp) 58% 44%/112% auto;filter:blur(3px) brightness(.5) saturate(.4);mix-blend-mode:difference;opacity:.22}
@@ -204,7 +197,6 @@ body.moss .stain{mix-blend-mode:normal;opacity:.7}
 a.rp:hover{background:rgba(52,78,70,.72)}
 .rp.locked{color:transparent;text-shadow:-9px -3px 1px rgba(150,196,186,.3),10px 4px 1px rgba(178,112,82,.28);background:none;box-shadow:none;border:0;user-select:none}
 
-/* ================= o arquivo raro ================= */
 .static{position:fixed;inset:0;overflow:hidden;background:#030403;color:#cfd8c8}
 .sbg{position:absolute;inset:0;background:center/cover;filter:brightness(1.55) contrast(1.15)}
 .field{position:absolute;left:0;top:0;width:1440px;height:900px;transform-origin:0 0}
@@ -224,7 +216,6 @@ a.rp:hover{background:rgba(52,78,70,.72)}
 .snd[aria-pressed="true"] .m{display:inline}
 .snd[aria-pressed="true"] .w{display:none}
 body.narrow.view-index .snd{bottom:84px}
-/* a foto solta no meio do ruído: deriva devagar e falha de vez em quando; o texto passa por cima */
 .float{position:absolute;left:58%;top:15%;width:min(330px,46vw);aspect-ratio:1;animation:drift 38s ease-in-out infinite alternate}
 .float i{display:block;width:100%;height:100%;background:url(img/f1.webp) center/cover;filter:brightness(.74) contrast(1.1);animation:bob 7s ease-in-out infinite alternate,flick 13s steps(1) infinite}
 @keyframes drift{0%{transform:translate(0,0) rotate(-4deg)}25%{transform:translate(-7vw,6vh) rotate(1.5deg)}50%{transform:translate(-17vw,-2vh) rotate(-2deg)}75%{transform:translate(-5vw,14vh) rotate(3.5deg)}100%{transform:translate(6vw,5vh) rotate(-1.5deg)}}

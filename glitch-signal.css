@@ -1,18 +1,9 @@
-/* PITCH G1 — "Broken Signal": real published CSS glitch-text technique
-   (dual pseudo-element clip-path + translate, alvarotrigo.com/fullPage/css-glitch-effect/
-   "Text Glitch" tab) recolored away from its stock cyan/magenta into a weirdcore-style
-   "one wrong clashing color against a muted base" palette, plus a full-page SVG
-   RGB-channel-split filter (a separate, standard VHS-glitch recipe: split source into
-   R/G/B via feColorMatrix, feOffset the R and B channels apart, feBlend back together)
-   for the rare page-wide "it's bugging out" moment. Deliberately NOT the fauux/terminal00
-   dither-and-sigil language -- a different glitch family entirely. */
 
 :root{
-  --g1-a: #d4ff4d;   /* sick acid-green channel */
-  --g1-b: #ff2a6d;   /* wrong-violet channel */
+  --g1-a: #d4ff4d;
+  --g1-b: #ff2a6d;
 }
 
-/* ---- glitch text: wrap a heading/phrase in <span class="g1-text" data-text="..."> ---- */
 .g1-text{position:relative;display:inline-block}
 .g1-text::before,.g1-text::after{
   content:attr(data-text);position:absolute;inset:0;pointer-events:none;
@@ -21,8 +12,6 @@
   animation:g1t1 1.6s steps(2) infinite}
 .g1-text::after{color:var(--g1-b);mix-blend-mode:screen;opacity:.7;
   animation:g1t2 1.3s steps(2) infinite}
-/* idle: meant to read as constantly unstable, not an occasional twitch --
-   the offset state is the majority of the cycle now, only briefly settling */
 @keyframes g1t1{
   0%,46%{clip-path:inset(20% 0 60% 0);transform:translate(2px,-1px)}
   55%{clip-path:inset(0 0 0 0);transform:translate(0,0)}
@@ -35,8 +24,6 @@
   72%{clip-path:inset(8% 0 62% 0);transform:translate(2px,-1px)}
   100%{clip-path:inset(55% 0 12% 0);transform:translate(-2px,1px)}
 }
-/* during a page-wide burst, the text tremor spikes to the full researched
-   amplitude (the tutorial's own 0/25/50/75/100 stops) */
 body.g1-burst .g1-text::before{animation:g1b1 .3s steps(2) infinite;opacity:.8}
 body.g1-burst .g1-text::after{animation:g1b2 .3s steps(2) infinite;opacity:.75}
 @keyframes g1b1{
@@ -54,23 +41,16 @@ body.g1-burst .g1-text::after{animation:g1b2 .3s steps(2) infinite;opacity:.75}
   100%{clip-path:inset(35% 0 40% 0);transform:translate(-4px,1px)}
 }
 
-/* ---- page-wide RGB-channel split: a light version runs ALL the time so the
-   page reads as unstable on its own, not only during the rare burst spike ---- */
 .g1-scope{
   filter:url(#g1rgb-lite);
   animation:g1jitlite 4.6s steps(1) infinite;
 }
-/* uncanny, not desperate: the fringe (filter above) stays constant, but the
-   actual movement is mostly stillness with one small, quick, unexplained
-   twitch per cycle -- not a continuous shake */
 @keyframes g1jitlite{
   0%,87%{transform:translate(0,0)}
   89%{transform:translate(-1px,1px)}
   91%{transform:translate(1px,0)}
   93%,100%{transform:translate(0,0)}
 }
-/* during a burst the filter swaps to the full-strength split and the
-   movement picks up, but stays well short of frantic */
 body.g1-burst .g1-scope{
   filter:url(#g1rgb);
   animation:g1jit .4s steps(1) infinite;
@@ -83,12 +63,9 @@ body.g1-burst .g1-scope{
   100%{transform:translate(0,0)}
 }
 
-/* a single dropped-frame stutter near the start of a burst */
 body.g1-burst{animation:g1drop .3s steps(1) 1}
 @keyframes g1drop{0%{opacity:1}40%{opacity:.15}55%{opacity:1}70%{opacity:.25}85%{opacity:1}}
 
-/* intensified static flash, reuses whatever noise canvas/overlay the page
-   already draws into #g1-static (created by the JS if the page has none) */
 #g1-static{position:fixed;inset:0;z-index:40;pointer-events:none;opacity:0;
   image-rendering:pixelated;mix-blend-mode:screen}
 body.g1-burst #g1-static{opacity:.5}

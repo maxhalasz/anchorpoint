@@ -1,8 +1,3 @@
-/* lote: tudo o que existe hoje é o 1; expansões futuras entram como 2, 3... (ficam fechadas até lá).
-   [[n]] = tarja de n caracteres. Não existe texto por baixo.
-   body/line = texto final (as frases do Max entram sem alteração). draft = rascunho esperando aprovação (marcado só com ?revisar no endereço).
-   photos = [[arquivo, largura/altura], ...]. Nem todo arquivo tem foto.
-   board = posição no quadro (1440x900); second = segunda foto empilhada (dx, dy a partir da primeira). */
 window.LEDGER = {
   order: ['woods','stillwater','dreams','wound','bony','vessel','fleshy','hstur','ooze',
           '#under','disappearance','stillsite','skin','trafficking','#misc','money','facilities','source'],

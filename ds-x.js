@@ -1,21 +1,13 @@
-/* ds-x.js — half a second, once per browser.
-
-   include ds-x.js in the page                loads the picture and the sound, shows nothing
-   AP_X.fire()                                call it from a click or a keypress (browsers only
-                                              allow sound then). Returns a promise: true if it ran.
-   AP_X.seen()                                true once this browser has had it
-   AP_X.reset()                               dev only: this browser is clean again
-*/
 var AP_X = (function(){
   var CFG = {
-    sheet:  'img/tex/ds-x1.jpg',   // twelve pictures stacked in one file
-    sound:  'aud/ds-x.wav',        // ds-x-tail.wav leaves an echo after the cut
-    volume: 3.2,                   // 0..~4; a limiter on the bus keeps this from clipping outright
-    skip:   0.22,                   // seconds trimmed off the front of the sound -- the quiet lead-in, not the hit
-    drive:  55,                    // 0..100ish; waveshaper grit on the whole mix, scream and drone alike
-    drone:  [41.2, 58.27, 20.6],   // low dissonant cluster under the scream (hz) -- root, a tritone up, a sub octave down
-    droneGain: 0.85,               // 0..1
-    droneTail: 0.6,                // seconds the drone rings past the picture
+    sheet:  'img/tex/ds-x1.jpg',
+    sound:  'aud/ds-x.wav',
+    volume: 3.2,
+    skip:   0.22,
+    drive:  55,
+    drone:  [41.2, 58.27, 20.6],
+    droneGain: 0.85,
+    droneTail: 0.6,
     frames: 12, w: 768, h: 432,
     ms: 300
   };
@@ -53,7 +45,7 @@ var AP_X = (function(){
   }
 
   var driveCache = {};
-  function driveCurve(amount){                        // standard soft-clip distortion curve, cached by amount
+  function driveCurve(amount){
     if(driveCache[amount]) return driveCache[amount];
     var k = amount, n = 2048, curve = new Float32Array(n), deg = Math.PI / 180;
     for(var i = 0; i < n; i++){
@@ -63,7 +55,7 @@ var AP_X = (function(){
     return driveCache[amount] = curve;
   }
 
-  function wake(){                                   // sound has to be awake before the picture shows
+  function wake(){
     var C = window.AudioContext || window.webkitAudioContext;
     if(!C) return Promise.resolve(false);
     if(!ac) ac = new C();
@@ -86,9 +78,6 @@ var AP_X = (function(){
     }
     draw(still ? 2 : 0); document.documentElement.appendChild(c);
 
-    // a limiter on the bus lets the scream run hot without the destination
-    // clipping outright; a waveshaper ahead of it grits up the whole mix
-    // (scream and drone together, so they distort against each other too)
     var bus = ac.createDynamicsCompressor(), t0a = ac.currentTime;
     bus.threshold.setValueAtTime(-28, t0a); bus.knee.setValueAtTime(6, t0a);
     bus.ratio.setValueAtTime(20, t0a); bus.attack.setValueAtTime(0.001, t0a);
@@ -102,8 +91,6 @@ var AP_X = (function(){
     src.buffer = buf; vol.gain.value = CFG.volume; src.connect(vol); vol.connect(shaper);
     src.start(t0a, Math.min(CFG.skip, Math.max(0, buf.duration - 0.05)));
 
-    // low dissonant cluster under the scream -- a clash, not a chord, felt
-    // more than heard, timed to the picture plus a short ring-out
     var tEnd = t0a + CFG.ms / 1000 + CFG.droneTail;
     var dg = ac.createGain();
     dg.gain.setValueAtTime(0, t0a);
@@ -119,7 +106,7 @@ var AP_X = (function(){
     return new Promise(function(done){
       var t0 = performance.now(), over = false;
       function end(){ if(over) return; over = true; c.remove(); done(true); }
-      setTimeout(end, CFG.ms + 60);                  // in case the tab stops painting
+      setTimeout(end, CFG.ms + 60);
       (function tick(){
         var t = performance.now() - t0;
         if(t >= CFG.ms) return end();
@@ -133,9 +120,9 @@ var AP_X = (function(){
   function fire(){
     if(busy || seen()) return Promise.resolve(false);
     busy = true;
-    var awake = wake();                              // inside the click, before anything async
+    var awake = wake();
     return Promise.all([awake, load()]).then(function(r){
-      if(!r[0] || !r[1]) return false;               // not ready: does not count, can still happen later
+      if(!r[0] || !r[1]) return false;
       var d = buf ? Promise.resolve(buf) : ac.decodeAudioData(raw.slice(0));
       return d.then(function(b){ buf = b; mark(); return show(); });
     }).then(function(v){ busy = false; return v; }, function(){ busy = false; return false; });

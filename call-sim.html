@@ -86,6 +86,7 @@
   </div>
 </div>
 
+<script src="base.js"></script>
 <script>
 (function(){
   var nameEl=document.getElementById('callName'),
@@ -96,10 +97,8 @@
   var MODE = /[?&]n=quiet\b/.test(location.search) ? 'quiet' : 'main';
   if(MODE==='quiet') nameEl.textContent = '(207) 555-0163';
 
-  // ?dev=main / ?dev=deep forces which AnchorPoint line answers, so both can be
-  // tested without actually earning ap_pass_ds / ap_seen_feed first
-  var DEV_LINE = (function(){ var m=/[?&]dev=(main|deep)\b/.exec(location.search); return m ? m[1] : null; })();
-  if(DEV_LINE || /[?&]dev\b/.test(location.search)){
+  var DEV_LINE = (function(){ var m=/[?&]line=(main|deep)\b/.exec(location.search); return K.g && m ? m[1] : null; })();
+  if(K.g){
     var dtag = document.createElement('div');
     dtag.style.cssText = 'position:fixed;left:8px;top:8px;z-index:99998;font-size:11px;'
       + 'color:rgba(255,255,255,.55);font-family:monospace;display:flex;gap:10px;align-items:center';
@@ -141,10 +140,6 @@
     }
     return function stop(){ try{o.stop();o2.stop();}catch(e){} };
   }
-  // an actual mains hum (fundamental + 3 harmonics, wobbling together under one
-  // slow shared LFO) over pink noise (1/f), not two pure close sines over white
-  // noise through a single bandpass — that read as loud and synthetic. levels
-  // are deliberately quiet; this sits UNDER a voice, it isn't the point.
   function roomTone(ac,master){
     var m=ac.createGain(); m.gain.value=0; m.connect(master);
 
@@ -188,13 +183,8 @@
     audio=null;
   }
 
-  // the recorded message on the old Quiet Hours line. drop the file here when ready.
-  // it is meant to be heard, not read — there is no on-screen transcript.
-  var QUIET_SRC = 'aud/quiet-hours-line.mp3';   // FILE: Max
+  var QUIET_SRC = 'aud/quiet-hours-line.mp3';
 
-  // the main AnchorPoint line. same number either way — which recording answers
-  // depends on whether this caller has actually been through the gate at rem
-  // (not the notyet trick) or has reached feed. FILES: Max, both in.
   var MAIN_SRC = 'aud/anchorpoint-line.mp3';
   var DEEP_SRC = 'aud/anchorpoint-line-deep.mp3';
   var DEEP_LINE = DEV_LINE ? (DEV_LINE === 'deep') : (function(){
@@ -202,15 +192,6 @@
     catch(e){ return false; }
   })();
 
-  // the deep line's first ~19.65s is now literally spliced from the MAIN
-  // recording itself (its own strongest pause, right after "...actually need
-  // you to do."), not a separate take -- so it really is the same recording,
-  // until it isn't. it comes apart there: a thread of ring modulation and a
-  // wow/flutter pitch instability both creep in rather than announcing
-  // themselves, neither one raising the level. it cuts hard at that pause and
-  // the deep take's own dialogue picks up from where IT goes quiet
-  // (18.0-27.1s in that file), band opened up, no longer sounding like a call.
-  // a click cuts the recording slightly early instead of a natural end.
   function playAnchorLine(){
     if(!audio){ setTimeout(endCall, (DEEP_LINE ? 66 : 95) * 1000); return; }
     var ac = audio.ac, master = audio.master;
@@ -218,9 +199,6 @@
     var hp = ac.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 300;
     var lp = ac.createBiquadFilter(); lp.type = 'lowpass';  lp.frequency.value = 3400;
 
-    // what actually reads as "phone line" past a bandpass: G.711-style mu-law
-    // companding (a real telephone codec quantizes loud/quiet unevenly) and a
-    // hard compressor squashing the dynamic range
     var ws = ac.createWaveShaper();
     var n = 1024, curve = new Float32Array(n), mu = 255, amt = 0.32;
     for(var k = 0; k < n; k++){
@@ -249,7 +227,7 @@
       return;
     }
 
-    var SPLICE = 19.65, DIALOGUE_FROM = 27.15;   // measured, not guessed — see the two aud/ files
+    var SPLICE = 19.65, DIALOGUE_FROM = 27.15;
 
     Promise.all([
       fetch(MAIN_SRC).then(function(r){ return r.arrayBuffer(); }).then(function(ab){ return ac.decodeAudioData(ab); }),
@@ -259,10 +237,9 @@
       var mainBuf = bufs[0], deepBuf = bufs[1];
       var t = ac.currentTime + 0.05;
 
-      // ---- segment A: the greeting, coming apart ----
       var s1 = ac.createBufferSource(); s1.buffer = mainBuf;
 
-      var ring = ac.createGain(); ring.gain.value = 0;      // base 0 -> pure multiply = ring mod
+      var ring = ac.createGain(); ring.gain.value = 0;
       var ringOsc = ac.createOscillator(); ringOsc.type = 'sine'; ringOsc.frequency.value = 41;
       ringOsc.connect(ring.gain); ringOsc.start(t); ringOsc.stop(t + SPLICE);
 
@@ -270,13 +247,10 @@
       s1.connect(ring); ring.connect(ringWet); ringWet.connect(wetMix);
       s1.connect(ringDry); ringDry.connect(wetMix);
       ringDry.gain.setValueAtTime(1, t);
-      ringDry.gain.linearRampToValueAtTime(0.88, t + SPLICE * 0.85);   // dry eases back as wet comes in —
-      ringWet.gain.setValueAtTime(0.0001, t);                          // total loudness doesn't climb
+      ringDry.gain.linearRampToValueAtTime(0.88, t + SPLICE * 0.85);
+      ringWet.gain.setValueAtTime(0.0001, t);
       ringWet.gain.linearRampToValueAtTime(0.28, t + SPLICE * 0.85);
 
-      // wow & flutter: slow, incommensurate pitch drift plus a faster flutter,
-      // creeping in rather than present from the first second — analog tape
-      // wobble, not a robot voice
       var wowDepth = ac.createGain(); wowDepth.gain.value = 0.0001;
       wowDepth.gain.setValueAtTime(0.0001, t);
       wowDepth.gain.linearRampToValueAtTime(1, t + SPLICE * 0.75);
@@ -290,7 +264,6 @@
       wetMix.connect(hp);
       s1.start(t, 0, SPLICE);
 
-      // ---- the cut: band opens up right as the different recording starts ----
       hp.frequency.setValueAtTime(300, t + SPLICE);
       hp.frequency.linearRampToValueAtTime(90, t + SPLICE + 0.7);
       lp.frequency.setValueAtTime(3400, t + SPLICE);
@@ -310,10 +283,9 @@
       bg.gain.setValueAtTime(0.0001, t);
       bg.gain.exponentialRampToValueAtTime(0.045, t + 0.25);
       bg.gain.setValueAtTime(0.045, t + SPLICE - 0.05);
-      bg.gain.exponentialRampToValueAtTime(0.0001, t + SPLICE - 0.045);   // a hard cut, not a fade
+      bg.gain.exponentialRampToValueAtTime(0.0001, t + SPLICE - 0.045);
       burst.start(t); burst.stop(t + SPLICE);
 
-      // ---- segment B: the deep take's own dialogue, from where it goes quiet ----
       var s2 = ac.createBufferSource(); s2.buffer = deepBuf; s2.connect(hp);
       var t2 = t + SPLICE;
       s2.start(t2, DIALOGUE_FROM);
@@ -348,7 +320,7 @@
     if(MODE==='quiet'){
       setTimeout(function(){
         if(done) return;
-        answered();                       // stop ring, low room tone under it
+        answered();
         stateEl.textContent = 'connected';
         setTimeout(function(){ if(!done) playRecordedLine(QUIET_SRC, 16); }, 500);
       }, 4200);
@@ -372,7 +344,7 @@
     pad.classList.remove('live');
     nameEl.textContent='Call Ended';
     stateEl.textContent = MODE==='quiet' ? '' : (t0 ? fmt(Math.floor((Date.now()-t0)/1000)) : '0:00');
-    setTimeout(function(){          // hold on "Call Ended", quick black, then hard cut back
+    setTimeout(function(){
       var k = document.createElement('div');
       k.style.cssText = 'position:fixed;inset:0;background:#000;z-index:99999';
       document.body.appendChild(k);

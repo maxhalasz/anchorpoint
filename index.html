@@ -100,6 +100,7 @@
   #eyes img{position:absolute;pointer-events:none}
   @keyframes eyeflick{from{opacity:var(--lo,.1)}to{opacity:var(--hi,.4)}}
 </style>
+<script src="base.js"></script>
 <script src="ds-x.js"></script>
 </head>
 <body>
@@ -122,7 +123,6 @@
       <a class="navlink" href="#" id="navDonate">Donate</a>
       <a class="navlink" href="#team">Join the Team</a>
       <a class="navlink" href="about.html">About</a>
-      <a class="navlink" href="rem.html" id="roomNav" hidden>The Room</a>
     </div></div>
 
     <div class="box"><div class="bar">Links</div><div class="in">
@@ -214,9 +214,6 @@
     <a href="guestbook.html">sign the guestbook</a> &nbsp;&middot;&nbsp;
     <a href="still.html" id="notAlone">you are not alone</a>
   </div>
-  <!-- note to self: stop reading the messages before bed -->
-  <!-- they only arrive if you write them down. write it in the box. -->
-  <!-- the index takes page names, not just the ones on the menu. the quiet hours knew a word. -->
 
   <div class="overlay" id="ovDonate"><div class="dialog">
     <div class="tb"><span>AnchorPoint &mdash; donations</span><button data-close>&times;</button></div>
@@ -236,22 +233,17 @@
   try{ LS = window.localStorage; var t='__ap'; LS.setItem(t,'1'); LS.removeItem(t); }
   catch(e){ LS = null; }
 
-  // fast black flash on every load, so a real reload is unmistakable
   setTimeout(function(){
     var b = document.getElementById('blink');
     if(b && b.parentNode) b.parentNode.removeChild(b);
   }, 55);
 
-  // running total of loads (the extra nav item stays away until well in)
   var visits = 0;
   if(LS){ visits = (parseInt(LS.getItem('ap_visits'),10) || 0) + 1; LS.setItem('ap_visits', String(visits)); }
 
-  // once you have actually been through dreamscape.html this session, the dream
-  // comes round a little less often. session-only — a fresh tab is back to normal.
   var dsSeen = false;
   try{ dsSeen = !!sessionStorage.getItem('ds_seen'); }catch(e){}
 
-  // hidden cadence: N normal loads, then ONE shown as "DreamScape", repeat forever
   function newGap(){ return dsSeen ? (10 + Math.floor(Math.random()*7)) : (7 + Math.floor(Math.random()*4)); }
   var pos = 0, gap = 0;
   if(LS){
@@ -259,20 +251,18 @@
     gap = parseInt(LS.getItem('ap_gap'),10);
   }
   if(!(gap >= 7 && gap <= 16)) gap = newGap();
-  if(!dsSeen && gap > 10) gap = newGap();       // fresh session shrinks the cycle back
+  if(!dsSeen && gap > 10) gap = newGap();
   pos += 1;
   if(pos > gap + 1){ gap = newGap(); pos = 1; }
   if(LS){ LS.setItem('ap_pos', String(pos)); LS.setItem('ap_gap', String(gap)); }
   var dreaming = (pos > gap);
   document.getElementById('siteName').textContent = dreaming ? 'DreamScape' : 'AnchorPoint';
   document.title = dreaming ? 'DreamScape' : 'AnchorPoint';
-  // the extra nav item: only in a dream, only long after the first visit, and rarely even then
   if(dreaming && visits > 50 && Math.random() < 0.18){
-    var rn = document.getElementById('roomNav'); if(rn) rn.hidden = false;
+    var rn = document.createElement('a'); rn.className = 'navlink'; rn.href = atob('cmVtLmh0bWw='); rn.textContent = 'The Room';
+    document.querySelector('.side .box .in').appendChild(rn);
   }
 
-  // dreamscape.html sends anyone who lands there without really earning it
-  // back here with this flag -- the eyes right now, dreaming from next load
   try{
     if(sessionStorage.getItem('ap_eyes') === '1'){
       sessionStorage.removeItem('ap_eyes');
@@ -280,17 +270,14 @@
     }
   }catch(e){}
 
-  // 1 in 100: the site's amber accent quietly goes green
   if(Math.random() < 0.01) document.body.classList.add('pd');
 
-  // 1 in 100: the eyes take the page (only if img/eyes.png is present)
   if(Math.random() < 0.01){
     var probe = new Image();
     probe.onload = eyesTakeover;
     probe.src = 'img/eyes2.png';
   }
 
-  // 1 in 100: the tab icon becomes an eye
   if(Math.random() < 0.01) setFaviconEye();
   function setFaviconEye(){
     var lk = document.querySelector('link[rel="icon"]');
@@ -301,20 +288,19 @@
   function eyesTakeover(){
     var v = document.createElement('div');
     v.id = 'eyes';
-    var n = Math.round((window.innerWidth * window.innerHeight) / 6500);   // many more of them
+    var n = Math.round((window.innerWidth * window.innerHeight) / 6500);
     n = Math.max(120, Math.min(360, n));
     for(var i = 0; i < n; i++){
       var e = document.createElement('img');
       e.src = 'img/eyes2.png';
-      var base = 0.22 + Math.random() * 0.38;         // settled opacity, dimmer
+      var base = 0.22 + Math.random() * 0.38;
       e.style.position = 'absolute';
       e.style.left = (Math.random() * 100) + '%';
       e.style.top = (Math.random() * 100) + '%';
       e.style.width = (50 + Math.random() * 210) + 'px';
       e.style.transform = 'translate(-50%,-50%) rotate(' + (Math.random() * 360) + 'deg)';
-      e.style.filter = 'brightness(' + (0.05 + Math.random() * 0.13).toFixed(3) + ')';  // darker overall
+      e.style.filter = 'brightness(' + (0.05 + Math.random() * 0.13).toFixed(3) + ')';
       e.style.opacity = base.toFixed(3);
-      // start at the final state; only a very slight up/down drift after that
       e.style.setProperty('--lo', Math.max(0, base - 0.05).toFixed(3));
       e.style.setProperty('--hi', Math.min(1, base + 0.04).toFixed(3));
       e.style.animation = 'eyeflick ' + (2.8 + Math.random() * 3.6).toFixed(2) + 's ease-in-out '
@@ -329,10 +315,6 @@
     }, 22000);
   }
 
-  // ---- dev tools: window.AP + ?dev panel to force the chance events ----
-  // the complete list of every key any page in the site writes — keep this in
-  // sync when a new page starts tracking something, or "reset" quietly stops
-  // being a full reset
   function fullReset(){
     try{
       ['ap_pos','ap_gap','ap_visits','ap_lastMessage','ap_sent','ap_flags',
@@ -344,17 +326,17 @@
     try{ AP_X.reset(); }catch(e){}
     location.reload();
   }
-  window.AP = {
+  if(K.g) window.AP = {
     eyes:   function(){ if(document.getElementById('eyes')) return; var im=new Image(); im.onload=eyesTakeover; im.onerror=function(){ console.warn('img/eyes2.png missing'); }; im.src='img/eyes2.png'; },
     palette:function(){ document.body.classList.toggle('pd'); },
     dream:  function(){ try{ localStorage.setItem('ap_gap','7'); localStorage.setItem('ap_pos','7'); }catch(e){} location.reload(); },
     fav:    function(){ setFaviconEye(); },
     room:   function(){ try{ localStorage.setItem('ap_visits','60'); localStorage.setItem('ap_gap','7'); localStorage.setItem('ap_pos','8'); }catch(e){} location.reload(); },
-    normal: fullReset,          // "back to normal" == a full wipe
+    normal: fullReset,
     reset:  fullReset,
     state:  function(){ return { pos:pos, gap:gap, dreaming:dreaming, visits:visits }; }
   };
-  if(/[?&]dev\b/.test(location.search)){
+  if(K.g){
     var dp = document.createElement('div');
     dp.style.cssText = 'position:fixed;right:8px;bottom:8px;z-index:200000;background:#111;color:#9f9;font:11px/1.6 monospace;padding:8px 10px;border:1px solid #3a3';
     var flag = function(k){ try{ return localStorage.getItem(k)==='1'; }catch(e){ return false; } };
@@ -375,7 +357,7 @@
       if(window.firebase && firebase.apps && firebase.apps.length){
         firebase.database().ref('submissions').push({ text: text, ts: Date.now() });
       }
-    }catch(e){ /* the page does nothing visible either way */ }
+    }catch(e){   }
   }
 
   function normalize(s){ return s.toLowerCase().replace(/[^a-z ]+/g,'').replace(/\s+/g,' ').trim(); }
@@ -397,37 +379,11 @@
     LS.setItem('ap_flags', JSON.stringify(f));
   }
 
-  // the box reads like a mental-health form because it has to. it is also
-  // listening for one specific kind of visitor: someone who actually saw
-  // something. those two names and words below are the only things that move
-  // a message instead of just filing it — real distress, ordinary and awful
-  // as it is, gets no reaction here, same as always. TEXT/keys: Max
-  var AP_WITNESS_ENTITIES = [
-    'Westmark Longlines','Norcross Telephone & Signal','Fernwerk Nachrichtentechnik GmbH',
-    'Société Lorraine de Transmissions','Linjetek AB','Hoshikawa Denshin K.K.',
-    'Telsonda S.p.A.','Kaartwerk N.V','Zirok Corp.','Corliss Laboratories',
-    'Laboratorios Quiroga Hnos.','Narmada Pesticides Ltd','Blackridge Drilling Co.',
-    'Aérovance S.A.','Saebyeok Precision Industries','Hartwell Life & Casualty',
-    "Crédit Général d'Esch",'Threadgold Merchant Bank','Vestlandet Boreselskap A/S',
-    'Kelvara Petrochemicals','NeuroStat','Wound','Stillwater','Mislaid',
-    'Vessel Project','Creature','Anomaly','DRE','DSR','Jeffrey Epstein','Trafficking'
-  ];
-  // phrasing that only reads as a sighting, not as a bad night. kept short on
-  // purpose — a longer net starts catching ordinary grief and fear instead.
-  var AP_WITNESS_PHRASES = [
-    'i have seen things','ive seen things','i have seen something','ive seen something',
-    'i saw something i cant explain','i know what i saw','no one believes me',
-    'nobody believes me','they dont believe me','it wasnt human','not of this world',
-    'no rational explanation','it keeps happening to me','something followed me'
-  ];
-  function isWitness(n){
-    for(var i=0;i<AP_WITNESS_ENTITIES.length;i++){
-      var k = normalize(AP_WITNESS_ENTITIES[i]);
-      if(k && new RegExp('\\b' + k + '\\b').test(n)) return true;
-    }
-    for(var j=0;j<AP_WITNESS_PHRASES.length;j++){
-      if(n.indexOf(AP_WITNESS_PHRASES[j]) !== -1) return true;
-    }
+  var W = '11ub1919pmb 12ato66c0ri 15o6xmgwww4 16ypudp2xqn 18nhb7q31l5 1b5hxqlb7ya 1d0pkx9axez 1glf8unfu3y 1hey9ydj14m 1kk8lmqhm87 1kx1akpnw9t 1mqetzx9to6 1q37rd4pcgl 1q4osu4trzw 1qrvwpuj5a7 1su81aev583 1vjou2yh9fo 1xeuqyulw2o 1ysvtqyz879 1zb6r76ovdk 21j8z2fv9v8 22mfrd7srcs 24232bxxbqf 25ozqwm5xn7 26l2o6h8ok5 29vc0r5snhp 2bbxxw7xxgw 2dvkytecb5w 2fatu9uc3vd 3vjg6qb6c6 4ni6zmc3nv 5yxju1zgkq 7fj4bcy3bq 8dy8rptcgx 8trbkz4i3o at692unils cyi625ny2r etsqwjv76w m9453f1mls oxrwd46zki pvlroyr8r6 td57g8r68b tndztufue4 y0t9tai0j2 zdu1nfrgla'.split(' ');
+  function seenIt(n){
+    var p = n.split(' '), i, j;
+    for(i=0;i<p.length;i++) for(j=i+1;j<=p.length && j<=i+6;j++)
+      if(W.indexOf(K.h(p.slice(i,j).join(' '))) !== -1) return true;
     return false;
   }
 
@@ -442,17 +398,13 @@
     var slot = document.getElementById('thanksSlot');
     slot.innerHTML = '';
 
-    // the line does not reply. it files. there are two exceptions: someone
-    // asking for help tonight gets a real number, and someone who actually
-    // saw something gets moved, not answered — help always wins if both fire.
     if(n === 'help' || n === 'i need help' || n === 'need help' || /\bsuicid|\bkill myself\b|\bhurt myself\b/.test(n)){
       flag('help');
       slot.innerHTML = '<span class="thanks">If it is tonight and it is bad: <a href="https://988lifeline.org/" target="_blank" rel="noopener">988lifeline.org</a>, or your local emergency number.</span>';
-    } else if(isWitness(n)){
-      flag('witness');
+    } else if(seenIt(n)){
+      flag('w');
       setTimeout(function(){ location.href = 'still.html'; }, 900);
     }
-    // everything else: no acknowledgement. it was still filed.
   });
 
   function openOv(id){ document.getElementById(id).classList.add('on'); }
@@ -482,51 +434,31 @@
     });
   });
 
-  // ---- the site index: certain words open pages that are not on the menu ----
-  // words are earned elsewhere (a page, a puzzle, the email). a real page just
-  // opens. everything else is filed with no acknowledgement. TEXT/keys: Max
-  var AP_INDEX = {
-    'blink': 'blink.html',
-    'blue':  'safeword.html',
-    'lake':  'lake.html',
-    'the lake': 'lake.html',
-    'stillwater': 'stillwater.html',
-    'reading': 'reading.html',
-    'reading list': 'reading.html',
-    'guestbook': 'guestbook.html',
-    'about': 'about.html',
-    'about me': 'about.html',
-    'you sent this one': 'yousentthisone.html',
-    'yousentthisone': 'yousentthisone.html'
-  };
-  // the bare word here always sends to rem (this box, not a browser address bar)
-  AP_INDEX['dreamscape'] = 'rem.html';
-  AP_INDEX['the room'] = 'rem.html';
+  var T = {'12a2vtna8fz':'4a4c8e209a47f07ea5','1a0c59nyui3':'761d991ef271a1f655cd0d87','1a43z74k2oy':'0d9756a0861631814fb4e3b882','1a59ci4ajbg':'e883f47651d83e09','1mqetzx9to6':'8ca1d87d02485c785916921737f0b8','1twt91jehoj':'f6155825848cd324bf8c','1z9r7nijb09':'8bfde2491de63e0a','2280phwrnph':'9a075798c3fcf8a0fa76','229mwatgllb':'a50e3d3b28eb81b57c88eaaf','2e5a4vjt4k6':'36a370693b3a5b0b7c4848d1523cf40a4b2ade','2g17qk6hmzk':'e83763b88697dc9bf7d7','ahh2670r58':'76fe17908bdc10f7b169b4e9afc1','qa635cchxb':'6ab2e5a42ad60ec445d3e20fc682ccf247d219','udkkw2dmnt':'5ab819dc43349b0093'};
 
   var idxIn = document.getElementById('idxIn'),
       idxGo = document.getElementById('idxGo'),
       idxR  = document.getElementById('idxR');
   function idxSubmit(){
     var rawInput = idxIn.value;
-    // someone who has worked out that pages are "<word>.html" and is typing one in --
-    // this form never works, dreaming or not, so it can't be used to skip past rem
     var typedPage = /\.html?\s*$/i.test(rawInput);
     var q = normalize(rawInput.replace(/\.html?\s*$/i, ''));
     if(!q) return;
-    if(typedPage && /^(dreamscape|the room|notcrazy|not crazy|you are not crazy)$/.test(q)){
+    if(typedPage && '1z9r7nijb09 1a59ci4ajbg lsrx3ds94s 62o19t13sf 2ciaxeh14nt'.split(' ').indexOf(K.h(q)) !== -1){
       location.href = 'notyet.html';
       return;
     }
-    if(AP_INDEX[q]){ location.href = AP_INDEX[q]; return; }
-    submitMessage('[index] ' + q);            // filed. the visitor is told nothing.
-    idxR.textContent = (q === 'nyarlathotep') ? 'No.' : '';
-    if(q === 'nyarlathotep') AP_X.fire();
+    var k = K.h(q);
+    if(T.hasOwnProperty(k)){ location.href = K.open(T[k], q); return; }
+    submitMessage('[index] ' + q);
+    var no = k === 'kbioyhhlk8';
+    idxR.textContent = no ? 'No.' : '';
+    if(no) AP_X.fire();
     idxIn.value = '';
   }
   idxGo.addEventListener('click', idxSubmit);
   idxIn.addEventListener('keydown', function(e){ if(e.key === 'Enter') idxSubmit(); });
 
-  // ---- quiet period-web interface sounds (nothing on load; clicks only) ----
   var AC = null;
   function actx(){ if(!AC){ try{ AC = new (window.AudioContext || window.webkitAudioContext)(); }catch(e){ AC = null; } } return AC; }
   function tone(freq, dur, gain, type){
