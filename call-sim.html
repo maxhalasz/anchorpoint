@@ -97,15 +97,15 @@
   var MODE = /[?&]n=quiet\b/.test(location.search) ? 'quiet' : 'main';
   if(MODE==='quiet') nameEl.textContent = '(207) 555-0163';
 
-  var DEV_LINE = (function(){ var m=/[?&]line=(main|deep)\b/.exec(location.search); return K.g && m ? m[1] : null; })();
+  var LINE = (K.v === 'main' || K.v === 'deep') ? K.v : null;
   if(K.g){
     var dtag = document.createElement('div');
     dtag.style.cssText = 'position:fixed;left:8px;top:8px;z-index:99998;font-size:11px;'
       + 'color:rgba(255,255,255,.55);font-family:monospace;display:flex;gap:10px;align-items:center';
-    dtag.innerHTML = (DEV_LINE ? '<span>dev: ' + DEV_LINE + ' line</span>' : '') +
-      '<a href="#" id="devResetAll" style="color:#f99">reset everything</a>';
+    dtag.innerHTML = (LINE ? '<span>' + LINE + ' line</span>' : '') +
+      '<a href="#" id="rAll" style="color:#f99">reset everything</a>';
     document.body.appendChild(dtag);
-    document.getElementById('devResetAll').addEventListener('click', function(e){
+    document.getElementById('rAll').addEventListener('click', function(e){
       e.preventDefault();
       try{
         ['ap_pos','ap_gap','ap_visits','ap_lastMessage','ap_sent','ap_flags',
@@ -187,7 +187,7 @@
 
   var MAIN_SRC = 'aud/anchorpoint-line.mp3';
   var DEEP_SRC = 'aud/anchorpoint-line-deep.mp3';
-  var DEEP_LINE = DEV_LINE ? (DEV_LINE === 'deep') : (function(){
+  var DEEP_LINE = LINE ? (LINE === 'deep') : (function(){
     try{ return localStorage.getItem('ap_pass_ds') === '1' || localStorage.getItem('ap_seen_feed') === '1'; }
     catch(e){ return false; }
   })();

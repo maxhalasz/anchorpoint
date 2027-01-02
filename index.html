@@ -340,7 +340,7 @@
     var dp = document.createElement('div');
     dp.style.cssText = 'position:fixed;right:8px;bottom:8px;z-index:200000;background:#111;color:#9f9;font:11px/1.6 monospace;padding:8px 10px;border:1px solid #3a3';
     var flag = function(k){ try{ return localStorage.getItem(k)==='1'; }catch(e){ return false; } };
-    dp.innerHTML = '<b>AP dev</b> &nbsp;pos ' + pos + '/' + gap + ' &nbsp;v' + visits + (dreaming ? ' <span style="color:#f99">DREAM</span>' : '') +
+    dp.innerHTML = '<b>AP</b> &nbsp;pos ' + pos + '/' + gap + ' &nbsp;v' + visits + (dreaming ? ' <span style="color:#f99">DREAM</span>' : '') +
       '<br>gates: ds ' + (flag('ap_pass_ds')?'✓':'—') + ' &middot; nc ' + (flag('ap_pass_nc')?'✓':'—') +
       ' &middot; feed ' + (flag('ap_seen_feed')?'✓':'—') +
       '<br><button data-a="dream">dream</button> ' +

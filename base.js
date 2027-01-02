@@ -11,6 +11,10 @@ var K=(function(){
     for(i=0;i<hex.length;i+=2){ x=(x*48271)%2147483647; out+=String.fromCharCode(parseInt(hex.substr(i,2),16)^(x&255)); }
     return out;
   }
-  var m=/[?&]k=([a-z0-9-]+)/.exec(location.search);
-  return { h:h, open:open, g:!!m && h(m[1],3)==='16ioe9vingl' };
+  var v=null;
+  location.search.slice(1).split('&').forEach(function(p){
+    var i=p.indexOf('='), n=i<0?p:p.slice(0,i);
+    if(h(n,3)==='2bpa1avxy6z') v=i<0?'':p.slice(i+1);
+  });
+  return { h:h, open:open, g:v!==null, v:v };
 })();
