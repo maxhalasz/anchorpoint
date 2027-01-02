@@ -73,20 +73,16 @@
   tone.connect(toneGain); toneGain.connect(master);
   tone.start(0);
 
-  function runMorse(){
-    var i = 0;
-    (function step(){
-      if(i >= SEQ.length){
-        setTimeout(runMorse, 2200 + Math.random() * 1800);
-        return;
-      }
-      var seg = SEQ[i++];
-      var now = ctx.currentTime;
-      toneGain.gain.cancelScheduledValues(now);
-      toneGain.gain.setValueAtTime(toneGain.gain.value, now);
-      toneGain.gain.linearRampToValueAtTime(seg.on ? TONE_LEVEL : 0, now + 0.008);
-      setTimeout(step, seg.u * UNIT);
-    })();
+  function scheduleCycle(t0){
+    var t = t0;
+    toneGain.gain.setValueAtTime(toneGain.gain.value, t);
+    SEQ.forEach(function(seg){
+      toneGain.gain.linearRampToValueAtTime(seg.on ? TONE_LEVEL : 0, t + 0.008);
+      t += seg.u * UNIT / 1000;
+    });
+    toneGain.gain.linearRampToValueAtTime(0, t + 0.05);
+    var waitMs = (t - t0) * 1000 + 2200 + Math.random() * 1800;
+    setTimeout(function(){ scheduleCycle(ctx.currentTime + 0.05); }, waitMs);
   }
-  setTimeout(runMorse, 3000 + Math.random() * 2000);
+  setTimeout(function(){ scheduleCycle(ctx.currentTime + 0.05); }, 3000 + Math.random() * 2000);
 })();
