@@ -108,7 +108,7 @@
     document.getElementById('rAll').addEventListener('click', function(e){
       e.preventDefault();
       try{
-        ['ap_pos','ap_gap','ap_visits','ap_lastMessage','ap_sent','ap_flags',
+        ['ap_pos','ap_gap','ap_dream_lock','ap_visits','ap_lastMessage','ap_sent','ap_flags',
          'ap_pass_ds','ap_pass_nc','ap_pass_cl','ap_cl_frag','ap_seen_feed',
          'st_visits','st_seenDark','st_seenLight',
          'lg_seen','lg_found','lg_unlocked','lg_opened','lg3_lote','lg3_n','lg3_mute','gb_last'].forEach(function(k){ localStorage.removeItem(k); });

@@ -256,6 +256,11 @@
   if(pos > gap + 1){ gap = newGap(); pos = 1; }
   if(LS){ LS.setItem('ap_pos', String(pos)); LS.setItem('ap_gap', String(gap)); }
   var dreaming = (pos > gap);
+  var dreamLock = LS ? (parseInt(LS.getItem('ap_dream_lock'),10) || 0) : 0;
+  if(dreamLock > 0){
+    dreaming = true;
+    if(LS) LS.setItem('ap_dream_lock', String(dreamLock - 1));
+  }
   document.getElementById('siteName').textContent = dreaming ? 'DreamScape' : 'AnchorPoint';
   document.title = dreaming ? 'DreamScape' : 'AnchorPoint';
   if(dreaming && visits > 50 && Math.random() < 0.18){
@@ -317,7 +322,7 @@
 
   function fullReset(){
     try{
-      ['ap_pos','ap_gap','ap_visits','ap_lastMessage','ap_sent','ap_flags',
+      ['ap_pos','ap_gap','ap_dream_lock','ap_visits','ap_lastMessage','ap_sent','ap_flags',
        'ap_pass_ds','ap_pass_nc','ap_pass_cl','ap_cl_frag','ap_seen_feed',
        'st_visits','st_seenDark','st_seenLight',
        'lg_seen','lg_found','lg_unlocked','lg_opened','lg3_lote','lg3_n','lg3_mute','gb_last'].forEach(function(k){ localStorage.removeItem(k); });
@@ -329,9 +334,9 @@
   if(K.g) window.AP = {
     eyes:   function(){ if(document.getElementById('eyes')) return; var im=new Image(); im.onload=eyesTakeover; im.onerror=function(){ console.warn('img/eyes2.png missing'); }; im.src='img/eyes2.png'; },
     palette:function(){ document.body.classList.toggle('pd'); },
-    dream:  function(){ try{ localStorage.setItem('ap_gap','7'); localStorage.setItem('ap_pos','7'); }catch(e){} location.reload(); },
+    dream:  function(){ try{ localStorage.setItem('ap_dream_lock','2'); }catch(e){} location.reload(); },
     fav:    function(){ setFaviconEye(); },
-    room:   function(){ try{ localStorage.setItem('ap_visits','60'); localStorage.setItem('ap_gap','7'); localStorage.setItem('ap_pos','8'); }catch(e){} location.reload(); },
+    room:   function(){ try{ localStorage.setItem('ap_visits','60'); localStorage.setItem('ap_dream_lock','2'); }catch(e){} location.reload(); },
     normal: fullReset,
     reset:  fullReset,
     state:  function(){ return { pos:pos, gap:gap, dreaming:dreaming, visits:visits }; }
